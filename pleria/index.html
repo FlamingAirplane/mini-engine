@@ -74,7 +74,17 @@
         <label><input type="radio" name="style" value="lively"> Lively (curves follow the picture)</label>
       </fieldset>
     </div>
-    <label class="check"><input type="checkbox" id="raised" checked> Raised pieces (lit from the top left)</label>
+    <label class="check"><input type="checkbox" id="raised" checked> Raised pieces (lit from the <span id="raised-dir">top left</span>)</label>
+    <div class="light" id="light-box">
+      <div class="light-head"><span class="field-name">Light comes from</span> <output id="light-out" for="light-dial">top left</output></div>
+      <div class="light-dial" id="light-dial" role="slider" tabindex="0" aria-label="Where the light comes from" aria-valuemin="0" aria-valuemax="359" aria-valuenow="231" aria-valuetext="top left">
+        <span class="light-centre" aria-hidden="true"></span>
+        <span class="light-knob" id="light-knob" aria-hidden="true"></span>
+      </div>
+      <p class="hint" id="light-hint">Drag the sun round the circle, or use the arrow keys. Moves the shine and shadows only. The pieces stay where they are.</p>
+      <p class="hint" id="light-why" hidden>Turn on Raised pieces to use the light.</p>
+      <button type="button" class="ghost" id="light-reset">Light back to top left</button>
+    </div>
     <label class="check follow-only"><input type="checkbox" id="fillshapes"> Any shape to fill gaps</label>
 
     <details class="more">

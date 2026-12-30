@@ -86,6 +86,26 @@ output { font-variant-numeric: tabular-nums; color: #2b6cb0; }
 .gaps label { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .gaps input, .check input { width: 20px; height: 20px; accent-color: #2b6cb0; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 10px; }
+/* Light dial (where the light comes from). Big round target; the sun knob is 44 px. */
+.light { margin: 10px 0 0; padding: 12px; border: 1px solid #e3e8f0; border-radius: 12px; background: #f7f9fc; }
+.light.off { opacity: 0.5; }
+.light-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 600; }
+.light-dial {
+  position: relative; width: min(200px, 100%); aspect-ratio: 1; margin: 12px auto 6px;
+  border-radius: 50%; border: 2px solid #8aa0bd; cursor: grab;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #e4eefb 70%, #cfdcee 100%);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.light-dial:focus-visible { outline: 3px solid #f6ad55; outline-offset: 3px; }
+.light.off .light-dial { cursor: default; pointer-events: none; }
+.light-centre { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #5a6475; pointer-events: none; }
+.light-knob {
+  position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border-radius: 50%; background: #ffd166; border: 2px solid #7a5a00; box-shadow: 0 0 8px rgba(122, 90, 0, 0.35);
+  pointer-events: none;
+}
+.light .hint { margin: 6px 0 0; text-align: center; }
+.light .ghost { margin-top: 10px; }
 .more { margin-top: 14px; border-top: 1px solid #e3e8f0; padding-top: 10px; }
 .more summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; }
 progress { width: 100%; height: 14px; accent-color: #2b6cb0; }

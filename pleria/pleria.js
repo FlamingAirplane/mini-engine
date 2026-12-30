@@ -47,18 +47,49 @@
       // Follow shapes only, off by default: leftover spaces are cut into irregular pieces (see placeGapPieces).
       fillShapes: opts.fillShapes === true,
       // Optional object that receives counts (coverage, overlaps, slivers) for tests and checks. Does not change the picture.
-      report: opts.report && typeof opts.report === 'object' ? opts.report : null
+      report: opts.report && typeof opts.report === 'object' ? opts.report : null,
+      // Where the light comes from (shading only). Default: from the top left.
+      light: lightOf(opts)
     };
   }
 
-  // Light from the top left, same direction as the Follow look.
+  // Default light: from the top left (the look before the light option). The shading uses only x and y
+  // (the light's sideways lean); these are the values the output was always built from.
   var LIGHT = (function () {
     var x = -0.45, y = -0.55, z = 0.7, l = Math.sqrt(x * x + y * y + z * z);
     return { x: x / l, y: y / l };
   })();
+  var LIGHT_LEAN = Math.sqrt(LIGHT.x * LIGHT.x + LIGHT.y * LIGHT.y);
+
+  // Light from another direction. (lx, ly) points from the picture centre toward the light, in screen
+  // coordinates (x to the right, y down). Only its direction counts; the lean stays the default one.
+  function lightFrom(lx, ly) {
+    var l = Math.sqrt(lx * lx + ly * ly);
+    if (!(l > 1e-9)) return LIGHT;
+    return { x: lx / l * LIGHT_LEAN, y: ly / l * LIGHT_LEAN };
+  }
+  // Light from opts.lightX / opts.lightY. Missing or bad values give the default light (so old calls are unchanged).
+  function lightOf(opts) {
+    if (opts && typeof opts.lightX === 'number' && typeof opts.lightY === 'number' && isFinite(opts.lightX) && isFinite(opts.lightY)) {
+      return lightFrom(opts.lightX, opts.lightY);
+    }
+    return LIGHT;
+  }
+
+  // FNV-1a over the bytes of a typed array: a fingerprint of the layout, for tests (not used for output).
+  function digestBytes(arr) {
+    var b = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength), h = 0x811c9dc5;
+    for (var k = 0; k < b.length; k++) { h ^= b[k]; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16);
+  }
 
   // ---------- square tiles (step 1) ----------
+  // Layout (cells and colours) first; then paint(out, light) shades the picture. Shading does not move any tile.
   function renderSquare(src, width, height, o, out) {
+    return squareLayout(src, width, height, o).paint(out, o.light);
+  }
+
+  function squareLayout(src, width, height, o) {
     var cell = cellSize(o.size, height);
     var cols = Math.ceil(width / cell), rows = Math.ceil(height / cell), n = cols * rows;
     var avgR = new Float32Array(n), avgG = new Float32Array(n), avgB = new Float32Array(n);
@@ -79,28 +110,33 @@
       var factor = clamp(hash12(ix, iy) * 0.75 + (maxL - minL) * o.variety, 0, 1);
       coverageOf[k] = clamp(o.minShape + (1 - o.minShape) * factor, 0, 1);
     }
-    // Raised tiles: bevel on the tile's own edges, lit from the top left (same rule as the Follow look).
+    if (o.report) o.report.layoutDigest = digestBytes(coverageOf);
+    // Raised tiles: bevel on the tile's own edges, lit from the light direction (the default is the top left).
     var bevel = Math.max(1.5, cell * 0.47);  // bevel width in px: the same share of the piece as the Follow look (about 0.47 of a cell)
-    for (var y = 0; y < height; y++) {
-      var fy = (y + 0.5) / cell, cy = Math.floor(fy), uy = fy - cy - 0.5, dy = Math.abs(uy);
-      for (var x = 0; x < width; x++) {
-        var fx = (x + 0.5) / cell, cx = Math.floor(fx), kk = cy * cols + cx, c = coverageOf[kk];
-        var ux = fx - cx - 0.5, dx = Math.abs(ux), dd = Math.max(dx, dy), q = (y * width + x) * 4;
-        if (c > 0.02 && dd <= 0.5 * c) {
-          var pr = avgR[kk], pg = avgG[kk], pb = avgB[kk];
-          if (o.raised) {
-            var distPx = (0.5 * c - dd) * cell, t = clamp(distPx / bevel, 0, 1), slope = (1 - t) * 0.6;
-            var nx = 0, ny = 0;
-            if (dx >= dy) nx = ux >= 0 ? 1 : -1; else ny = uy >= 0 ? 1 : -1;
-            var shade = 1 + 0.32 * (nx * LIGHT.x + ny * LIGHT.y) * slope;
-            pr *= shade; pg *= shade; pb *= shade;
+    return {
+      paint: function (out, L) {
+        for (var y = 0; y < height; y++) {
+          var fy = (y + 0.5) / cell, cy = Math.floor(fy), uy = fy - cy - 0.5, dy = Math.abs(uy);
+          for (var x = 0; x < width; x++) {
+            var fx = (x + 0.5) / cell, cx = Math.floor(fx), kk = cy * cols + cx, c = coverageOf[kk];
+            var ux = fx - cx - 0.5, dx = Math.abs(ux), dd = Math.max(dx, dy), q = (y * width + x) * 4;
+            if (c > 0.02 && dd <= 0.5 * c) {
+              var pr = avgR[kk], pg = avgG[kk], pb = avgB[kk];
+              if (o.raised) {
+                var distPx = (0.5 * c - dd) * cell, t = clamp(distPx / bevel, 0, 1), slope = (1 - t) * 0.6;
+                var nx = 0, ny = 0;
+                if (dx >= dy) nx = ux >= 0 ? 1 : -1; else ny = uy >= 0 ? 1 : -1;
+                var shade = 1 + 0.32 * (nx * L.x + ny * L.y) * slope;
+                pr *= shade; pg *= shade; pb *= shade;
+              }
+              out[q] = clamp(Math.round(pr), 0, 255); out[q + 1] = clamp(Math.round(pg), 0, 255); out[q + 2] = clamp(Math.round(pb), 0, 255);
+            } else gap(out, src, q, o.gaps, avgR[kk], avgG[kk], avgB[kk], 0.72);
+            out[q + 3] = 255;
           }
-          out[q] = clamp(Math.round(pr), 0, 255); out[q + 1] = clamp(Math.round(pg), 0, 255); out[q + 2] = clamp(Math.round(pb), 0, 255);
-        } else gap(out, src, q, o.gaps, avgR[kk], avgG[kk], avgB[kk], 0.72);
-        out[q + 3] = 255;
+        }
+        return out;
       }
-    }
-    return out;
+    };
   }
 
   function gap(out, src, q, mode, r, g, b, shade) {
@@ -140,7 +176,13 @@
   // Steps: 1) strong edges, 2) distance to the nearest edge, 3) regions between edges,
   // 4) rectangles placed in rows from the edges inward, each one wholly inside one region,
   // 5) per-pixel output: piece colour with grout and raised lighting, edges as lines.
+  // Layout first (pieces, grout, edges); the returned paint(out, light) does the shading, so the light can
+  // change without moving a piece. renderFollow below is the one-call form.
   function renderFollow(src, W, H, o, out) {
+    return followLayout(src, W, H, o).paint(out, o.light);
+  }
+
+  function followLayout(src, W, H, o) {
     var n = W * H, x, y, i, q;
     var overlapCount = 0, gapPieceCount = 0, gapSmallCount = 0, gapMinArea = Infinity, gapD = null, gapStrip = null;
 
@@ -562,6 +604,7 @@
       o.report.nonEdgePixels = nonEdge;
       o.report.uncoveredPixels = uncovered;
       o.report.uncoveredShare = nonEdge ? uncovered / nonEdge : 0;
+      o.report.layoutDigest = digestBytes(pid);
     }
 
     // Pixels no piece covers (thin slivers): take the colour of the nearest piece, so no dark holes.
@@ -582,11 +625,12 @@
       }
     }
 
-    // 5) Output.
+    // 5) Output. paint(out, L) shades with the light direction L (the default is from the top left).
     var gw = Math.max(1, minH * 0.12 * (0.5 + o.lineDarkness));    // grout width from a piece edge, px
     var bw = Math.max(1.5, minH * 0.3);                              // bevel width, px
-    var Lx = -0.45, Ly = -0.55, Lz = 0.7, Ll = Math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz); Lx /= Ll; Ly /= Ll;
     var kLine = o.lineDarkness * 0.85;
+    function paint(out, L) {
+    var Lx = L.x, Ly = L.y;
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       i = y * W + x; q = i * 4;
       var pc2 = pid[i];
@@ -660,6 +704,8 @@
       out[q + 3] = 255;
     }
     return out;
+    }
+    return { paint: paint };
   }
 
   // Pleria render entry point. src: RGBA bytes (width x height x 4). Returns out (RGBA bytes).
@@ -669,7 +715,20 @@
     return o.look === 'square' ? renderSquare(src, width, height, o, out) : renderFollow(src, width, height, o, out);
   }
 
-  var api = { render: render, cellSize: cellSize, hash12: hash12, normOpts: normOpts, PRESETS: PRESETS, DARK: DARK };
+  // Layout once, then paint for any light (the layout does not depend on the light, so pieces stay put).
+  // paint(out, light): light is an object { lightX, lightY } or null for the default light. Returns out.
+  function prepare(src, width, height, opts) {
+    var o = normOpts(opts);
+    var lay = o.look === 'square' ? squareLayout(src, width, height, o) : followLayout(src, width, height, o);
+    return {
+      paint: function (out, light) {
+        out = out || new Uint8ClampedArray(src.length);
+        return lay.paint(out, lightOf(light));
+      }
+    };
+  }
+
+  var api = { render: render, prepare: prepare, cellSize: cellSize, hash12: hash12, normOpts: normOpts, PRESETS: PRESETS, DARK: DARK, LIGHT: { x: LIGHT.x, y: LIGHT.y } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.Pleria = api;
 })(typeof self !== 'undefined' ? self : this);

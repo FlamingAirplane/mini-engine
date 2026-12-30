@@ -18,6 +18,8 @@
     size: $('size'), sizeOut: $('size-out'), variety: $('variety'), varietyOut: $('variety-out'),
     linedark: $('linedark'), linedarkOut: $('linedark-out'),
     minshape: $('minshape'), minshapeOut: $('minshape-out'), raised: $('raised'), fillshapes: $('fillshapes'), reset: $('reset'),
+    lightBox: $('light-box'), lightDial: $('light-dial'), lightKnob: $('light-knob'), lightOut: $('light-out'),
+    lightHint: $('light-hint'), lightWhy: $('light-why'), lightReset: $('light-reset'), raisedDir: $('raised-dir'),
     dlPic: $('dl-pic'), makeVid: $('make-vid'), stopVid: $('stop-vid'), prog: $('prog'),
     progText: $('prog-text'), videoOut: $('video-out'), dlVid: $('dl-vid'), vidFormat: $('vid-format')
   };
@@ -35,18 +37,31 @@
     videoOutUrl: null,
     picUrl: null,
     renderQueued: false,
-    settings: null
+    settings: null,
+    lightDeg: null       // where the light comes from, in degrees (screen: 0 right, 90 down); null = default (top left)
   };
 
   function fmt(v) { return String(Math.round(v * 100) / 100); }
   function setStatus(text) { els.status.textContent = text || ''; }
+
+  // ---------- light ----------
+  function normDeg(d) { d = d % 360; return d < 0 ? d + 360 : d; }
+  function defaultLightDeg() {
+    var L = window.Pleria.LIGHT;
+    return normDeg(Math.atan2(L.y, L.x) * 180 / Math.PI);
+  }
+  function currentLightDeg() { return state.lightDeg === null ? defaultLightDeg() : state.lightDeg; }
+  // Plain name of the side the light comes from (eight directions, 45 degrees each).
+  var LIGHT_NAMES = ['right', 'bottom right', 'bottom', 'bottom left', 'left', 'top left', 'top', 'top right'];
+  function lightName(deg) { return LIGHT_NAMES[Math.round(normDeg(deg) / 45) % 8]; }
+  function setLightDeg(deg) { state.lightDeg = normDeg(deg); changed(); }
 
   // ---------- settings ----------
   function readSettings() {
     var gaps = document.querySelector('input[name="gaps"]:checked');
     var style = document.querySelector('input[name="style"]:checked');
     var look = document.querySelector('.chip[data-look].on');
-    return {
+    var s = {
       look: look && look.getAttribute('data-look') === 'square' ? 'square' : 'follow',
       size: Number(els.size.value),
       gaps: gaps ? gaps.value : 'flat',
@@ -57,6 +72,13 @@
       fillShapes: els.fillshapes.checked,
       lineDarkness: Number(els.linedark.value)
     };
+    // Only when moved: with the default light the settings are the same as before the option existed.
+    if (state.lightDeg !== null) {
+      var rad = state.lightDeg * Math.PI / 180;
+      s.lightX = Math.cos(rad);
+      s.lightY = Math.sin(rad);
+    }
+    return s;
   }
 
   function syncLabels() {
@@ -68,6 +90,24 @@
     var follow = s.look === 'follow';
     document.querySelectorAll('.follow-only').forEach(function (el) { el.hidden = !follow; });
     document.querySelectorAll('.square-only').forEach(function (el) { el.hidden = follow; });
+    syncLight(s.raised);
+  }
+
+  // The dial shows only its effect: the light changes raised pieces, so it is greyed out with a reason when Raised is off.
+  function syncLight(raisedOn) {
+    var deg = currentLightDeg(), rad = deg * Math.PI / 180, name = lightName(deg);
+    els.lightKnob.style.left = (50 + 38 * Math.cos(rad)) + '%';
+    els.lightKnob.style.top = (50 + 38 * Math.sin(rad)) + '%';
+    els.lightOut.textContent = name;
+    els.lightDial.setAttribute('aria-valuenow', String(Math.round(deg) % 360));
+    els.lightDial.setAttribute('aria-valuetext', name);
+    els.raisedDir.textContent = name;
+    els.lightBox.classList.toggle('off', !raisedOn);
+    els.lightDial.setAttribute('aria-disabled', raisedOn ? 'false' : 'true');
+    els.lightDial.tabIndex = raisedOn ? 0 : -1;
+    els.lightReset.disabled = !raisedOn;
+    els.lightHint.hidden = !raisedOn;
+    els.lightWhy.hidden = raisedOn;
   }
 
   // Each look keeps its own Raised choice: Follow shapes starts raised, Square tiles starts flat.
@@ -142,10 +182,30 @@
   }
 
   // ---------- preview ----------
+  // The layout (pieces, grout) of the preview picture is kept while only the light moves, so dragging the
+  // light only repaints the shading. Any other setting that changes the layout makes a new one.
+  var prepCache = null;   // { src, key, prep }
+  function previewPicture(srcCanvas) {
+    var s = state.settings;
+    var key = JSON.stringify([s.look, s.size, s.gaps, s.variety, s.minShape, s.style, s.raised, s.fillShapes, s.lineDarkness]);
+    if (!prepCache || prepCache.src !== srcCanvas || prepCache.key !== key) {
+      var img = srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+      prepCache = { src: srcCanvas, key: key, prep: window.Pleria.prepare(img.data, srcCanvas.width, srcCanvas.height, s) };
+    }
+    var out = document.createElement('canvas');
+    out.width = srcCanvas.width;
+    out.height = srcCanvas.height;
+    var octx = out.getContext('2d');
+    var outImg = octx.createImageData(srcCanvas.width, srcCanvas.height);
+    prepCache.prep.paint(outImg.data, s);
+    octx.putImageData(outImg, 0, 0);
+    return out;
+  }
+
   function renderPreview() {
     if (!state.previewCanvas) return;
     state.settings = readSettings();
-    state.afterCanvas = renderInto(state.previewCanvas);
+    state.afterCanvas = previewPicture(state.previewCanvas);
     showCompare();
   }
 
@@ -333,6 +393,7 @@
     state.workCanvas = null;
     state.previewCanvas = null;
     state.afterCanvas = null;
+    prepCache = null;
   }
 
   // ---------- sample picture (made here, not a file) ----------
@@ -580,8 +641,48 @@
       els.raised.checked = true;
       raisedByLook.follow = true;
       els.fillshapes.checked = false;
+      state.lightDeg = null;
       showPreset('standard');
     });
+
+    // Light dial: drag with a mouse, finger or pen, or use the arrow keys (Home puts it back to the top left).
+    var dragging = false;
+    function angleAt(e) {
+      var r = els.lightDial.getBoundingClientRect();
+      var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) < 12) return null;   // at the very centre the direction is not clear: keep the last one
+      return Math.atan2(dy, dx) * 180 / Math.PI;
+    }
+    els.lightDial.addEventListener('pointerdown', function (e) {
+      if (!els.raised.checked) return;
+      var a = angleAt(e);
+      if (a === null) return;
+      dragging = true;
+      try { els.lightDial.setPointerCapture(e.pointerId); } catch (err) { /* older browsers: still works without it */ }
+      e.preventDefault();
+      setLightDeg(a);
+    });
+    els.lightDial.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var a = angleAt(e);
+      if (a !== null) setLightDeg(a);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+      els.lightDial.addEventListener(ev, function () { dragging = false; });
+    });
+    els.lightDial.addEventListener('keydown', function (e) {
+      if (!els.raised.checked) return;
+      var cur = currentLightDeg(), step = 0;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') step = 15;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') step = -15;
+      else if (e.key === 'PageUp') step = 45;
+      else if (e.key === 'PageDown') step = -45;
+      else if (e.key === 'Home') { e.preventDefault(); state.lightDeg = null; changed(); return; }
+      else return;
+      e.preventDefault();
+      setLightDeg(cur + step);
+    });
+    els.lightReset.addEventListener('click', function () { state.lightDeg = null; changed(); });
     els.split.addEventListener('input', applySplit);
     els.dlPic.addEventListener('click', downloadPicture);
     els.makeVid.addEventListener('click', makeVideo);
