@@ -1887,6 +1887,8 @@ addEventListener('keydown', (event) => {
   const ctrl = event.ctrlKey || event.metaKey;
   const done = () => event.preventDefault();
   const id = actionFor(keys, event);
+  // Escape closes the performance budget (and the Optimize result shown in it) first; press again to leave play or fly.
+  if (event.key === 'Escape' && budgetOpen) { done(); closeBudget(); return; }
   // These work anywhere, also from a text box and while the game plays.
   if (id === 'save') { done(); editor.do('save'); return; }
   if (id === 'play' || id === 'stop') { done(); editor.do(editor.isPlaying ? 'stop' : 'play'); return; }
@@ -2023,6 +2025,13 @@ function drawBudget() {
 }
 
 /** One click: the fixes that are safe to make, as one undo step, aimed at the phone limit (laptop passes too). */
+/** Closes the bar (X, Escape). Focus moves to a visible control so it is not lost on a hidden element. */
+function closeBudget() {
+  const hadFocus = $('budget-bar').contains(document.activeElement);
+  editor.do('budget-bar', { value: false });
+  if (hadFocus) ($('btn-budget').hidden ? $('btn-optimize') : $('btn-budget')).focus();
+}
+
 async function optimizeScene() {
   if (editor.isPlaying) { setStatus('Stop the game before you optimize.', { warning: true }); return; }
   await readPictureSizes();
@@ -2129,6 +2138,7 @@ $('profile-save').addEventListener('click', () => editor.do('profiler-save'));
 $('btn-optimize').addEventListener('click', () => editor.do('optimize'));
 $('budget-optimize').addEventListener('click', () => editor.do('optimize'));
 $('btn-budget').addEventListener('click', () => editor.do('budget-bar', { value: !budgetOpen }));
+$('budget-close').addEventListener('click', closeBudget);
 // Any change makes the last Optimize result out of date: the bar goes back to the live numbers.
 editor.on('change', () => { budgetResult = null; refreshBudget(); });
 $('slow-motion').addEventListener('input', (event) => {

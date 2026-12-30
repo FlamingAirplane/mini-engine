@@ -65,3 +65,80 @@ test('the budget bar fits a 390 px phone screen', async () => {
     assert.equal(fits, true, 'the bar stays on the screen');
   });
 });
+
+test('the bar closes with its X, with Escape, and from the top Optimize result, and the chip opens it again (390 px, touch)', async () => {
+  await withEditor(PHONE, async (page) => {
+    await page.evaluate(SETUP);
+    await chipShown(page);
+    const open = () => page.evaluate(() => !document.getElementById('budget-bar').hidden);
+    // The wait runs in the page, so each condition is written out in full.
+    const barShown = (want) => (want
+      ? page.waitFor(() => !document.getElementById('budget-bar').hidden, { timeout: 5000 })
+      : page.waitFor(() => document.getElementById('budget-bar').hidden, { timeout: 5000 }));
+
+    // The X is at least 44 px, sits inside the bar, and is on screen without scrolling the page.
+    await page.tap('#btn-budget');
+    await barShown(true);
+    const x = await page.evaluate(() => {
+      const close = document.getElementById('budget-close').getBoundingClientRect();
+      const bar = document.getElementById('budget-bar').getBoundingClientRect();
+      return { w: close.width, h: close.height, inBar: close.left >= bar.left && close.right <= bar.right && close.top >= bar.top && close.bottom <= bar.bottom,
+        onScreen: close.left >= 0 && close.top >= 0 && close.right <= window.innerWidth && close.bottom <= window.innerHeight,
+        pageWide: document.scrollingElement.scrollWidth <= window.innerWidth };
+    });
+    assert.ok(x.w >= 44 && x.h >= 44, `X is ${x.w}x${x.h}, needs 44 px`);
+    assert.equal(x.inBar, true, 'the X is inside the bar');
+    assert.equal(x.onScreen, true, 'the X is on a 390 px screen without scrolling');
+    assert.equal(x.pageWide, true, 'the page does not scroll sideways');
+    await page.screenshot('budget/phone-open-with-x.png');
+
+    // Scroll the table to the bottom: the X stays pinned on screen and still closes the bar.
+    const scrolls = await page.evaluate(() => {
+      const bar = document.getElementById('budget-bar');
+      bar.scrollTop = bar.scrollHeight;
+      return { scrollable: bar.scrollHeight > bar.clientHeight, top: bar.scrollTop };
+    });
+    assert.equal(scrolls.scrollable, true, 'the bar scrolls at 390 px');
+    assert.ok(scrolls.top > 0, 'the bar scrolled down');
+    await page.frames(3);
+    const pinned = await page.evaluate(() => {
+      const close = document.getElementById('budget-close').getBoundingClientRect();
+      const bar = document.getElementById('budget-bar').getBoundingClientRect();
+      return { onScreen: close.top >= bar.top && close.bottom <= bar.bottom && close.right <= window.innerWidth, w: close.width, h: close.height };
+    });
+    assert.equal(pinned.onScreen, true, 'the X is still on screen after scrolling to the bottom');
+    assert.ok(pinned.w >= 44 && pinned.h >= 44, 'the X is still 44 px');
+    await page.screenshot('budget/phone-scrolled-with-x.png');
+    await page.tap('#budget-close');
+    await barShown(false);
+    await page.tap('#btn-budget');
+    await barShown(true);
+
+    // Tap the X: the bar closes, and the chip opens it again.
+    await page.tap('#budget-close');
+    await barShown(false);
+    await page.tap('#btn-budget');
+    await barShown(true);
+
+    // Escape closes it too.
+    await page.key('Escape');
+    await barShown(false);
+
+    // The top Optimize button shows its result in this bar; the X closes that result as well.
+    await page.tap('#btn-optimize');
+    await page.waitFor(() => document.getElementById('budget-head').textContent.includes('After Optimize'), { timeout: 15000 });
+    assert.equal(await open(), true, 'Optimize opens the bar with its result');
+    await page.tap('#budget-close');
+    await barShown(false);
+
+    // With the keyboard: focus on the X, Escape closes. Optimize has fixed the scene, so the chip is hidden
+    // and focus goes to the top Optimize button instead.
+    assert.equal(await page.evaluate(() => document.getElementById('btn-budget').hidden), true, 'the chip hides once Optimize has fixed the scene');
+    await page.tap('#btn-optimize');
+    await barShown(true);
+    await page.evaluate(() => document.getElementById('budget-close').focus());
+    await page.key('Escape');
+    await barShown(false);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'btn-optimize', 'focus goes to Optimize when the chip is hidden');
+  });
+});

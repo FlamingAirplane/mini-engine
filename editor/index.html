@@ -72,7 +72,10 @@
         <button type="button" class="btn quiet profile-save" id="profile-save">Save report</button>
       </section>
       <section class="budget-bar" id="budget-bar" aria-label="Performance budget" hidden>
-        <h2 class="budget-title">Performance budget</h2>
+        <div class="budget-head">
+          <h2 class="budget-title">Performance budget</h2>
+          <button type="button" class="budget-close" id="budget-close" aria-label="Close the performance budget" title="Close">×</button>
+        </div>
         <table class="budget-table">
           <thead><tr id="budget-head"></tr></thead>
           <tbody id="budget-rows"></tbody>

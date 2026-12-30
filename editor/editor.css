@@ -264,9 +264,15 @@ input[type="search"], .field input[type="text"], .field textarea, .field select,
 /* Performance budget (release 1.4): the live chip and the bar. Words wrap, so 390 px stays readable. */
 .budget-chip { position: absolute; left: 10px; bottom: 10px; z-index: 3; max-width: calc(100% - 20px); padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; }
 .budget-chip[hidden] { display: none; }
-.budget-bar { position: absolute; right: 10px; top: 10px; z-index: 3; box-sizing: border-box; width: min(340px, calc(100% - 20px)); max-height: 70%; overflow: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; }
+.budget-bar { position: absolute; right: 10px; top: 10px; z-index: 3; box-sizing: border-box; width: min(340px, calc(100% - 20px)); max-height: 70%; overflow: auto; padding: 0 10px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; }
 .budget-bar[hidden] { display: none; }
+/* Pinned to the top of the scrolling bar, so the X stays in view while the table scrolls. */
+.budget-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 -10px 2px; padding: 8px 6px 0 10px; background: var(--panel); }
 .budget-title { margin: 0 0 6px; font-size: 14px; }
+.budget-head .budget-title { margin: 0; min-width: 0; }
+.budget-close { flex: 0 0 44px; box-sizing: border-box; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+.budget-close:hover { background: #2e2e2e; }
+.budget-close:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .budget-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
 .budget-table th, .budget-table td { padding: 3px 4px; text-align: right; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: top; }
 .budget-table th[scope="row"], .budget-table thead th:first-child { text-align: left; }

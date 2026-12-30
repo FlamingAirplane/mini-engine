@@ -257,7 +257,7 @@ Use this when the scene may be too heavy for a phone. The editor checks the scen
 | All lights | 6 | 16 |
 
 1. When the scene is over the phone limit, a chip **Over the phone limit: N** shows in the editor. It hides itself when the scene is inside the limit.
-2. Press the chip to open **Performance budget**. It shows a table of **Now** against both limits, a list of what is over, and a note at the bottom.
+2. Press the chip to open **Performance budget**. It shows a table of **Now** against both limits, a list of what is over, and a note at the bottom. To close it, press the **×** in its top-right corner, press Escape, or press the chip again. The **×** is big enough for a finger.
 3. A model that alone takes more than a quarter of the phone triangle limit is called **heavy**. The list names it. You fix it by using a lighter file, because Optimize does not change it.
 4. Press **Optimize** (in the top bar, or in the **Performance budget** bar). It fixes two things in one step:
    - it turns shadows off on extra shadow-casting lights;
