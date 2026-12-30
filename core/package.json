@@ -1,0 +1,6 @@
+{
+  "name": "mini-engine-core",
+  "private": true,
+  "type": "module",
+  "description": "Mini Engine core: plain ES modules, zero dependencies, browser and Node."
+}

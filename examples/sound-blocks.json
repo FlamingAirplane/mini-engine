@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "name": "Sound blocks",
+  "settings": {
+    "sky": { "color": "#27304a" },
+    "ambient": { "color": "#ffffff", "intensity": 0.6 },
+    "camera": { "position": [0, 5, 10], "target": [0, 0.5, 0], "fov": 50 }
+  },
+  "assets": {
+    "audio": {
+      "coin": { "uri": "sounds/coin.wav", "name": "Coin" },
+      "jump": { "uri": "sounds/jump.wav", "name": "Jump" },
+      "chime": { "uri": "sounds/chime.wav", "name": "Chime" }
+    }
+  },
+  "scripts": {
+    "tap-to-play": {
+      "name": "Tap to play",
+      "source": "// Tap or click this block to hear its sound.\n// Change the sound in the object's settings.\nclass TapToPlay extends Script {\n  bounce = 0;\n\n  onClick() {\n    this.entity.playSound();\n    this.bounce = 0.25;\n  }\n\n  onUpdate(dt) {\n    // Grow a little after a tap, then shrink back.\n    this.bounce = Math.max(0, this.bounce - dt);\n    const size = 1 + this.bounce;\n    this.entity.scale.set(size, size, size);\n  }\n}\n"
+    },
+    "music-switch": {
+      "name": "Music switch",
+      "source": "// The music starts by itself. Tap or click to switch it off and on.\nclass MusicSwitch extends Script {\n  playing = true;\n\n  onClick() {\n    this.playing = !this.playing;\n    if (this.playing) {\n      this.entity.playSound();\n      this.entity.setColor('#ffd166');\n    } else {\n      this.entity.stopSound();\n      this.entity.setColor('#6b6f7a');\n    }\n  }\n}\n"
+    }
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform": { "position": [4, 8, 5] },
+      "components": { "light": { "type": "directional", "intensity": 1.4 } }
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "transform": { "position": [0, -0.1, 0], "scale": [8, 0.2, 5] },
+      "components": { "mesh": { "primitive": "cube" }, "material": { "color": "#4a5578" } }
+    },
+    {
+      "id": "coin_block",
+      "name": "Coin block",
+      "transform": { "position": [-1.5, 0.5, 0.8] },
+      "components": {
+        "mesh": { "primitive": "cube" },
+        "material": { "color": "#ef476f" },
+        "audio": { "sound": "coin" },
+        "script": { "src": "tap-to-play" }
+      }
+    },
+    {
+      "id": "jump_block",
+      "name": "Jump block",
+      "transform": { "position": [1.5, 0.5, 0.8] },
+      "components": {
+        "mesh": { "primitive": "cube" },
+        "material": { "color": "#06d6a0" },
+        "audio": { "sound": "jump" },
+        "script": { "src": "tap-to-play" }
+      }
+    },
+    {
+      "id": "music_box",
+      "name": "Music box",
+      "transform": { "position": [0, 0.6, -1] },
+      "components": {
+        "mesh": { "primitive": "sphere" },
+        "material": { "color": "#ffd166" },
+        "audio": { "sound": "chime", "volume": 0.35, "loop": true, "playOnStart": true },
+        "script": { "src": "music-switch" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "presets": [
+    {
+      "id": "oak",
+      "name": "Oak wood",
+      "group": "wood",
+      "material": { "color": "#b98b5e", "roughness": 0.62, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/oak/color.webp", "normalMap": "../examples/assets/materials/oak/normal.webp", "roughnessMap": "../examples/assets/materials/oak/orm.webp", "metalnessMap": "../examples/assets/materials/oak/orm.webp", "aoMap": "../examples/assets/materials/oak/orm.webp" }
+    },
+    {
+      "id": "walnut",
+      "name": "Walnut",
+      "group": "wood",
+      "material": { "color": "#6b4632", "roughness": 0.55, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/walnut/color.webp", "normalMap": "../examples/assets/materials/walnut/normal.webp", "roughnessMap": "../examples/assets/materials/walnut/orm.webp", "metalnessMap": "../examples/assets/materials/walnut/orm.webp", "aoMap": "../examples/assets/materials/walnut/orm.webp" }
+    },
+    {
+      "id": "plywood",
+      "name": "Plywood",
+      "group": "wood",
+      "material": { "color": "#c9a06a", "roughness": 0.7, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/plywood/color.webp", "normalMap": "../examples/assets/materials/plywood/normal.webp", "roughnessMap": "../examples/assets/materials/plywood/orm.webp", "metalnessMap": "../examples/assets/materials/plywood/orm.webp", "aoMap": "../examples/assets/materials/plywood/orm.webp" }
+    },
+    {
+      "id": "deck",
+      "name": "Weathered deck",
+      "group": "wood",
+      "material": { "color": "#8a8070", "roughness": 0.8, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/deck/color.webp", "normalMap": "../examples/assets/materials/deck/normal.webp", "roughnessMap": "../examples/assets/materials/deck/orm.webp", "metalnessMap": "../examples/assets/materials/deck/orm.webp", "aoMap": "../examples/assets/materials/deck/orm.webp", "heightMap": "../examples/assets/materials/deck/height.webp" }
+    },
+    {
+      "id": "cotton",
+      "name": "Cotton",
+      "group": "fabric",
+      "material": { "color": "#e8e2d6", "roughness": 0.9, "metalness": 0 }
+    },
+    {
+      "id": "denim",
+      "name": "Denim",
+      "group": "fabric",
+      "material": { "color": "#3a5a80", "roughness": 0.85, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/denim/color.webp", "normalMap": "../examples/assets/materials/denim/normal.webp", "roughnessMap": "../examples/assets/materials/denim/orm.webp", "metalnessMap": "../examples/assets/materials/denim/orm.webp", "aoMap": "../examples/assets/materials/denim/orm.webp" }
+    },
+    {
+      "id": "leather",
+      "name": "Brown leather",
+      "group": "fabric",
+      "material": { "color": "#6b4a32", "roughness": 0.6, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/leather/color.webp", "normalMap": "../examples/assets/materials/leather/normal.webp", "roughnessMap": "../examples/assets/materials/leather/orm.webp", "metalnessMap": "../examples/assets/materials/leather/orm.webp", "aoMap": "../examples/assets/materials/leather/orm.webp" }
+    },
+    {
+      "id": "fleece",
+      "name": "Knitted fleece",
+      "group": "fabric",
+      "material": { "color": "#d8d2c4", "roughness": 0.95, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/fleece/color.webp", "normalMap": "../examples/assets/materials/fleece/normal.webp", "roughnessMap": "../examples/assets/materials/fleece/orm.webp", "metalnessMap": "../examples/assets/materials/fleece/orm.webp", "aoMap": "../examples/assets/materials/fleece/orm.webp" }
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome",
+      "group": "metal",
+      "material": { "color": "#ffffff", "roughness": 0.05, "metalness": 1 }
+    },
+    {
+      "id": "steel",
+      "name": "Brushed steel",
+      "group": "metal",
+      "material": { "color": "#b8bcc0", "roughness": 0.35, "metalness": 1 },
+      "textures": { "texture": "../examples/assets/materials/steel/color.webp", "normalMap": "../examples/assets/materials/steel/normal.webp", "roughnessMap": "../examples/assets/materials/steel/orm.webp", "metalnessMap": "../examples/assets/materials/steel/orm.webp", "aoMap": "../examples/assets/materials/steel/orm.webp" }
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "group": "metal",
+      "material": { "color": "#ffd27a", "roughness": 0.25, "metalness": 1 }
+    },
+    {
+      "id": "copper",
+      "name": "Copper",
+      "group": "metal",
+      "material": { "color": "#d08050", "roughness": 0.35, "metalness": 1 }
+    },
+    {
+      "id": "rust",
+      "name": "Rusty iron",
+      "group": "metal",
+      "material": { "color": "#8a4a2a", "roughness": 0.85, "metalness": 0.6 },
+      "textures": { "texture": "../examples/assets/materials/rust/color.webp", "normalMap": "../examples/assets/materials/rust/normal.webp", "roughnessMap": "../examples/assets/materials/rust/orm.webp", "metalnessMap": "../examples/assets/materials/rust/orm.webp", "aoMap": "../examples/assets/materials/rust/orm.webp" }
+    },
+    {
+      "id": "marble",
+      "name": "Marble",
+      "group": "stone",
+      "material": { "color": "#e6e2dc", "roughness": 0.18, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/marble/color.webp", "normalMap": "../examples/assets/materials/marble/normal.webp", "roughnessMap": "../examples/assets/materials/marble/orm.webp", "metalnessMap": "../examples/assets/materials/marble/orm.webp", "aoMap": "../examples/assets/materials/marble/orm.webp" }
+    },
+    {
+      "id": "brick",
+      "name": "Red brick",
+      "group": "stone",
+      "material": { "color": "#a06048", "roughness": 0.85, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/brick/color.webp", "normalMap": "../examples/assets/materials/brick/normal.webp", "roughnessMap": "../examples/assets/materials/brick/orm.webp", "metalnessMap": "../examples/assets/materials/brick/orm.webp", "aoMap": "../examples/assets/materials/brick/orm.webp", "heightMap": "../examples/assets/materials/brick/height.webp" }
+    },
+    {
+      "id": "concrete",
+      "name": "Concrete",
+      "group": "stone",
+      "material": { "color": "#a0a09a", "roughness": 0.9, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/concrete/color.webp", "normalMap": "../examples/assets/materials/concrete/normal.webp", "roughnessMap": "../examples/assets/materials/concrete/orm.webp", "metalnessMap": "../examples/assets/materials/concrete/orm.webp", "aoMap": "../examples/assets/materials/concrete/orm.webp" }
+    },
+    {
+      "id": "plaster",
+      "name": "White plaster",
+      "group": "plaster",
+      "material": { "color": "#e0ddd8", "roughness": 0.9, "metalness": 0 },
+      "textures": { "texture": "../examples/assets/materials/plaster/color.webp", "normalMap": "../examples/assets/materials/plaster/normal.webp", "roughnessMap": "../examples/assets/materials/plaster/orm.webp", "metalnessMap": "../examples/assets/materials/plaster/orm.webp", "aoMap": "../examples/assets/materials/plaster/orm.webp" }
+    },
+    {
+      "id": "wall-paint",
+      "name": "Painted wall",
+      "group": "plaster",
+      "material": { "color": "#cfd8d4", "roughness": 0.7, "metalness": 0 }
+    },
+    {
+      "id": "plastic-matte",
+      "name": "Matte plastic",
+      "group": "plastic",
+      "material": { "color": "#d0d0d0", "roughness": 0.6, "metalness": 0 }
+    },
+    {
+      "id": "plastic-gloss",
+      "name": "Gloss plastic",
+      "group": "plastic",
+      "material": { "color": "#e0e0e0", "roughness": 0.15, "metalness": 0, "lacquer": 0.6 }
+    },
+    {
+      "id": "rubber",
+      "name": "Rubber",
+      "group": "plastic",
+      "material": { "color": "#303030", "roughness": 0.95, "metalness": 0 }
+    },
+    {
+      "id": "glass-clear",
+      "name": "Clear glass",
+      "group": "glass",
+      "material": { "color": "#ffffff", "roughness": 0.05, "metalness": 0, "glass": 1, "ior": 1.5 }
+    },
+    {
+      "id": "glass-frosted",
+      "name": "Frosted glass",
+      "group": "glass",
+      "material": { "color": "#ffffff", "roughness": 0.45, "metalness": 0, "glass": 1, "ior": 1.5 }
+    },
+    {
+      "id": "glass-tinted",
+      "name": "Tinted glass",
+      "group": "glass",
+      "material": { "color": "#406060", "roughness": 0.05, "metalness": 0, "glass": 1, "ior": 1.5 }
+    }
+  ]
+}

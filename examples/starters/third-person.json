@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "name": "Third person",
+  "settings": {
+    "sky": {
+      "color": "#bfe3f2"
+    },
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        3,
+        6
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "fov": 50
+    }
+  },
+  "assets": {},
+  "scripts": {
+    "third-person": {
+      "name": "Third-person walk",
+      "source": "// Walk with W A S D or the arrow keys. The camera follows from behind.\nclass ThirdPerson extends Script {\n  speed = 4;   // metres per second\n  fall = 0;\n\n  onStart() {\n    game.camera.follow(this.entity, [0, 3, 6], 5);\n  }\n\n  onUpdate(dt) {\n    const x = game.input.axis('x') * this.speed * dt;\n    const z = -game.input.axis('y') * this.speed * dt;\n    this.fall -= 9.81 * dt;\n    const { grounded } = this.entity.moveCharacter([x, this.fall * dt, z]);\n    if (grounded) this.fall = 0;\n    if (x || z) this.entity.rotation.y = (Math.atan2(x, z) * 180) / Math.PI; // turn to face the way it walks\n  }\n}\n"
+    }
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform": {
+        "position": [
+          4,
+          9,
+          6
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "intensity": 1.4
+        }
+      }
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "scale": [
+          30,
+          0.2,
+          30
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#7a8f6b"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "pillar_a",
+      "name": "Pillar",
+      "transform": {
+        "position": [
+          -3,
+          1.5,
+          -3
+        ],
+        "scale": [
+          1,
+          3,
+          1
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#b9b9c2"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "pillar_b",
+      "name": "Pillar 2",
+      "transform": {
+        "position": [
+          3,
+          1.5,
+          -5
+        ],
+        "scale": [
+          1,
+          3,
+          1
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#b9b9c2"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "hero",
+      "name": "Hero",
+      "tags": [
+        "player"
+      ],
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          0
+        ]
+      },
+      "components": {
+        "collider": {
+          "shape": "capsule",
+          "radius": 0.3,
+          "height": 0.4
+        },
+        "rigidbody": {
+          "type": "kinematic",
+          "character": true
+        },
+        "mesh": {
+          "primitive": "cylinder"
+        },
+        "material": {
+          "color": "#e9a23b"
+        },
+        "script": {
+          "src": "third-person"
+        }
+      }
+    }
+  ]
+}

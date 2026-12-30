@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Coin roll",
+  "settings": {
+    "sky": {
+      "color": "#8fc7e8"
+    },
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        9,
+        7
+      ],
+      "target": [
+        0,
+        0.5,
+        0
+      ],
+      "fov": 50
+    }
+  },
+  "assets": {
+    "audio": {
+      "coin": {
+        "uri": "sounds/coin.wav",
+        "name": "Coin"
+      },
+      "chime": {
+        "uri": "sounds/chime.wav",
+        "name": "Chime"
+      }
+    }
+  },
+  "scripts": {
+    "roll-ball": {
+      "name": "Roll the ball",
+      "source": "// Roll the ball into every coin.\n// Move with W A S D, the arrow keys or the on-screen stick.\n// Or hold the mouse (or a finger) on the side you want to roll toward.\nclass RollBall extends Script {\n  // Settings: try changing these.\n  topSpeed = 5;  // metres per second. Try 10!\n  edge = 5.4;    // how far from the middle the ball can roll\n  reach = 0.9;   // how close counts as touching a coin\n\n  speedX = 0;\n  speedZ = 0;\n  found = 0;\n  total = 0;\n\n  onStart() {\n    this.total = this.game.findByTag('coin').length;\n    this.game.camera.follow(this.entity, [0, 9, 7], 5);\n    this.game.log('Collect all', this.total, 'coins!');\n    const banner = this.game.find('win-banner');\n    if (banner) banner.visible = false;\n  }\n\n  onUpdate(dt) {\n    const ball = this.entity;\n\n    // 1. Where does the player want to go? Each number is from -1 to 1.\n    let x = this.game.input.axis('x');\n    let y = this.game.input.axis('y');\n    const pointer = this.game.input.pointer;\n    if (x === 0 && y === 0 && pointer.down) {\n      x = Math.max(-1, Math.min(1, pointer.nx * 2));\n      y = Math.max(-1, Math.min(1, pointer.ny * 2));\n    }\n\n    // 2. Speed up and slow down smoothly.\n    const grip = Math.min(1, 6 * dt);\n    this.speedX += (x * this.topSpeed - this.speedX) * grip;\n    this.speedZ += (-y * this.topSpeed - this.speedZ) * grip; // up = away from you\n\n    // 3. Move, stay inside the walls and turn, so it looks like rolling.\n    ball.position.x = this.inside(ball.position.x + this.speedX * dt);\n    ball.position.z = this.inside(ball.position.z + this.speedZ * dt);\n    ball.rotation.x += this.speedZ * dt * 115; // 115 degrees for each metre\n    ball.rotation.z -= this.speedX * dt * 115;\n\n    // 4. Touching a coin?\n    for (const coin of this.game.findByTag('coin')) {\n      if (!coin.state.taken && ball.distanceTo(coin) < this.reach) {\n        this.collect(coin);\n      }\n    }\n\n    // 5. The score: a row of small blocks above the ball. Gold = found.\n    for (let i = 1; i <= this.total; i++) {\n      const light = this.game.find('Score ' + i);\n      const side = (i - (this.total + 1) / 2) * 0.25;\n      light.position.set(ball.position.x + side, 1.5, ball.position.z);\n    }\n  }\n\n  inside(value) {\n    return Math.max(-this.edge, Math.min(this.edge, value));\n  }\n\n  collect(coin) {\n    coin.state.taken = true;\n    coin.destroy();\n    this.found += 1;\n    this.entity.playSound('coin');\n    this.game.find('Score ' + this.found).setColor('#ffd166');\n    this.game.log('Score:', this.found, 'of', this.total);\n    if (this.found === this.total) {\n      this.entity.playSound('chime');\n      this.entity.setColor('#ffd166');\n      this.game.find('Trophy').visible = true;\n      this.game.log('You win! All', this.total, 'coins in', Math.round(this.game.time), 'seconds.');\n      const banner = this.game.find('win-banner');\n      if (banner) {\n        banner.visible = true;\n        banner.position.set(this.entity.position.x, this.entity.position.y + 1.8, this.entity.position.z - 1);\n        banner.screen.draw((ctx, time) => this.paintWin(ctx));\n        banner.screen.show = 'drawing';\n      }\n    }\n  }\n\n  paintWin(ctx) {\n    ctx.fillStyle = '#1a1a1a';\n    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);\n    ctx.fillStyle = '#ffffff';\n    ctx.textAlign = 'center';\n    ctx.textBaseline = 'middle';\n    ctx.font = 'bold 100px sans-serif';\n    ctx.fillText('You win!', ctx.canvas.width / 2, ctx.canvas.height / 2);\n  }\n}\n"
+    },
+    "spin": {
+      "name": "Spin",
+      "source": "// Turn around and around.\nclass Spin extends Script {\n  speed = 120; // degrees per second\n\n  onUpdate(dt) {\n    this.entity.rotation.y += this.speed * dt;\n  }\n}\n"
+    },
+    "trophy": {
+      "name": "Trophy",
+      "source": "// Hidden until the ball script shows it.\nclass Trophy extends Script {\n  speed = 90; // degrees per second\n\n  onStart() {\n    this.entity.visible = false;\n  }\n\n  onUpdate(dt) {\n    this.entity.rotation.y += this.speed * dt;\n  }\n}\n"
+    }
+  },
+  "entities": [
+    {"id":"sun","name":"Sun","transform":{"position":[4,9,6]},"components":{"light":{"type":"directional","intensity":1.4}}},
+    {"id":"floor","name":"Floor","transform":{"position":[0,-0.1,0],"scale":[12,0.2,12]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#5fa45a"}}},
+    {"id":"wall_back","name":"Back wall","transform":{"position":[0,0.25,-6.15],"scale":[12.6,0.5,0.3]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#8d6e4f"}}},
+    {"id":"wall_front","name":"Front wall","transform":{"position":[0,0.25,6.15],"scale":[12.6,0.5,0.3]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#8d6e4f"}}},
+    {"id":"wall_left","name":"Left wall","transform":{"position":[-6.15,0.25,0],"scale":[0.3,0.5,12]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#8d6e4f"}}},
+    {"id":"wall_right","name":"Right wall","transform":{"position":[6.15,0.25,0],"scale":[0.3,0.5,12]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#8d6e4f"}}},
+    {"id":"ball","name":"Ball","tags":["player"],"transform":{"position":[0,0.5,0],"scale":[1,1,1]},"components":{"mesh":{"primitive":"sphere"},"material":{"color":"#ef476f"},"script":{"src":"roll-ball"}}},
+    {"id":"ball_stripe","name":"Stripe","parent":"ball","transform":{"position":[0,0,0],"scale":[1.02,0.18,1.02]},"components":{"mesh":{"primitive":"cylinder"},"material":{"color":"#ffffff"}}},
+    {"id":"coin_1","name":"Coin 1","tags":["coin"],"transform":{"position":[3,0.55,0],"scale":[0.6,0.6,0.6]},"components":{"mesh":{"primitive":"torus"},"material":{"color":"#ffc400"},"script":{"src":"spin"}}},
+    {"id":"coin_2","name":"Coin 2","tags":["coin"],"transform":{"position":[3,0.55,-3.5],"scale":[0.6,0.6,0.6]},"components":{"mesh":{"primitive":"torus"},"material":{"color":"#ffc400"},"script":{"src":"spin"}}},
+    {"id":"coin_3","name":"Coin 3","tags":["coin"],"transform":{"position":[-1,0.55,-4],"scale":[0.6,0.6,0.6]},"components":{"mesh":{"primitive":"torus"},"material":{"color":"#ffc400"},"script":{"src":"spin"}}},
+    {"id":"coin_4","name":"Coin 4","tags":["coin"],"transform":{"position":[-4,0.55,-1],"scale":[0.6,0.6,0.6]},"components":{"mesh":{"primitive":"torus"},"material":{"color":"#ffc400"},"script":{"src":"spin"}}},
+    {"id":"coin_5","name":"Coin 5","tags":["coin"],"transform":{"position":[-3,0.55,3.5],"scale":[0.6,0.6,0.6]},"components":{"mesh":{"primitive":"torus"},"material":{"color":"#ffc400"},"script":{"src":"spin"}}},
+    {"id":"coin_6","name":"Coin 6","tags":["coin"],"transform":{"position":[2,0.55,4],"scale":[0.6,0.6,0.6]},"components":{"mesh":{"primitive":"torus"},"material":{"color":"#ffc400"},"script":{"src":"spin"}}},
+    {"id":"score_1","name":"Score 1","transform":{"position":[-0.625,1.5,0],"scale":[0.16,0.16,0.16]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#6b6f7a"}}},
+    {"id":"score_2","name":"Score 2","transform":{"position":[-0.375,1.5,0],"scale":[0.16,0.16,0.16]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#6b6f7a"}}},
+    {"id":"score_3","name":"Score 3","transform":{"position":[-0.125,1.5,0],"scale":[0.16,0.16,0.16]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#6b6f7a"}}},
+    {"id":"score_4","name":"Score 4","transform":{"position":[0.125,1.5,0],"scale":[0.16,0.16,0.16]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#6b6f7a"}}},
+    {"id":"score_5","name":"Score 5","transform":{"position":[0.375,1.5,0],"scale":[0.16,0.16,0.16]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#6b6f7a"}}},
+    {"id":"score_6","name":"Score 6","transform":{"position":[0.625,1.5,0],"scale":[0.16,0.16,0.16]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#6b6f7a"}}},
+    {"id":"trophy","name":"Trophy","transform":{"position":[0,2.8,0],"scale":[2,2,2]},"components":{"mesh":{"primitive":"torus"},"material":{"color":"#ffd166"},"script":{"src":"trophy"}}},
+    {"id":"win-banner","name":"Win banner","transform":{"position":[0,2.9,2.5],"scale":[2.6,1.4,0.08]},"components":{"mesh":{"primitive":"cube"},"material":{"color":"#1a1a1a"},"screen":{"show":"off","size":[512,256],"face":"all"}}}
+  ]
+}

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#161616">
+  <title>Mini Engine</title>
+  <meta name="description" content="A small 3D scene and game editor that runs in the browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffb454' d='M12 2l9 5v10l-9 5-9-5V7z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./editor.css">
+</head>
+<body>
+  <a class="skip" href="#viewport">Skip to the 3D view</a>
+  <header class="topbar">
+    <div class="menu-wrap">
+      <button type="button" class="btn quiet" id="btn-file" aria-label="File" aria-haspopup="menu" aria-expanded="false" aria-controls="file-menu"></button>
+      <div class="menu" id="file-menu" role="menu" aria-label="File" hidden></div>
+    </div>
+    <h1 class="scene-title"><button type="button" id="scene-name" title="Rename the scene">Untitled Scene</button><span id="save-state"></span></h1>
+    <div class="add-wrap">
+      <button type="button" class="btn" id="btn-add" aria-haspopup="dialog" aria-expanded="false" aria-controls="add-menu" title="Add a shape, a light or a file. Unreal: Add"></button>
+      <div class="add-menu" id="add-menu" role="dialog" aria-label="Add" hidden></div>
+    </div>
+    <div class="group" role="group" aria-label="History">
+      <button type="button" class="icon-btn" id="btn-undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled></button>
+      <button type="button" class="icon-btn" id="btn-redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled></button>
+    </div>
+    <div class="group play" role="group" aria-label="Play">
+      <button type="button" class="btn quiet" id="btn-look" aria-label="Look inside" aria-pressed="false" hidden title="Look inside: show each object's shape and place while the game runs"></button>
+      <button type="button" class="btn quiet" id="btn-profile" aria-label="Profiler" aria-pressed="false" hidden title="Profiler: time each frame of the game, split into scripts, physics, animation and drawing"></button>
+      <button type="button" class="icon-btn" id="btn-pause" aria-label="Pause" title="Pause" aria-pressed="false" hidden></button>
+      <button type="button" class="icon-btn" id="btn-step" aria-label="One step" title="One step" hidden></button>
+      <button type="button" class="btn primary" id="btn-play"></button>
+    </div>
+    <div class="menu-wrap quality-wrap">
+      <button type="button" class="btn quiet" id="btn-quality" aria-haspopup="menu" aria-expanded="false" aria-controls="quality-menu" title="How much the game may spend on the picture. Unreal: Scalability">Quality</button>
+      <div class="menu" id="quality-menu" role="menu" aria-label="Quality" hidden></div>
+    </div>
+    <button type="button" class="btn quiet" id="btn-optimize" title="Find heavy models, big pictures and too many shadow lights, and fix what can be fixed in one step (Undo brings it back)">Optimize</button>
+    <div class="menu-wrap window-wrap">
+      <button type="button" class="btn quiet" id="btn-window" aria-haspopup="menu" aria-expanded="false" aria-controls="window-menu" title="Close a panel or bring it back. Unreal: Window">Window</button>
+      <div class="menu" id="window-menu" role="menu" aria-label="Window" hidden></div>
+    </div>
+    <button type="button" class="icon-btn" id="btn-help" aria-label="Help" title="Help (?)"></button>
+  </header>
+
+  <main class="workspace">
+    <div class="side side-left" id="side-left"></div>
+
+    <div class="middle">
+    <section class="stage" aria-label="3D view">
+      <canvas id="viewport" tabindex="0" aria-describedby="viewport-help"></canvas>
+      <p id="viewport-help" class="sr-only">Shows the scene. With an object selected, the arrow keys move it, Page Up and Page Down lift and lower it. Everything here can also be done from the object list and the Details tab. G hides the helper lines and marks.</p>
+      <div class="tools" id="tools" role="toolbar" aria-label="View tools"></div>
+      <div class="welcome" id="welcome"></div>
+      <div class="picked" id="picked" role="group" aria-label="Selected object" hidden></div>
+      <div class="flypad" id="flypad" role="group" aria-label="Fly" hidden></div>
+      <p class="playing" id="playing" hidden></p>
+      <section class="look-bar" id="look-bar" aria-label="Look inside" hidden>
+        <label class="look-slow">Slow motion <input type="range" id="slow-motion" min="0.05" max="1" step="0.05" value="1"> <output id="slow-motion-out" for="slow-motion">100% speed</output></label>
+        <p class="look-head">Objects in the game</p>
+        <ol class="look-list" id="look-list" aria-label="Objects in the game"></ol>
+      </section>
+      <section class="profile-bar" id="profile-bar" aria-label="Profiler" hidden>
+        <p class="profile-frame" id="profile-frame"></p>
+        <ul class="profile-parts" id="profile-parts" aria-label="Time per frame, by part"></ul>
+        <p class="profile-rest" id="profile-rest"></p>
+        <p class="look-head">Slowest objects</p>
+        <ol class="profile-slow" id="profile-slow" aria-label="Slowest objects"></ol>
+        <p class="profile-note" id="profile-note"></p>
+        <button type="button" class="btn quiet profile-save" id="profile-save">Save report</button>
+      </section>
+      <section class="budget-bar" id="budget-bar" aria-label="Performance budget" hidden>
+        <h2 class="budget-title">Performance budget</h2>
+        <table class="budget-table">
+          <thead><tr id="budget-head"></tr></thead>
+          <tbody id="budget-rows"></tbody>
+        </table>
+        <ul class="budget-list" id="budget-list" aria-label="Over the phone limit"></ul>
+        <p class="budget-note" id="budget-note"></p>
+        <button type="button" class="btn primary budget-go" id="budget-optimize">Optimize</button>
+      </section>
+      <button type="button" class="edit-play" id="btn-edit-play">Edit</button>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+      <button type="button" class="budget-chip" id="btn-budget" aria-expanded="false" aria-controls="budget-bar" hidden></button>
+      <p class="stats" id="stats" aria-hidden="true"></p>
+    </section>
+
+    <div class="side side-wide" id="side-wide" hidden>
+      <div class="tabs" id="wide-tabs" role="tablist" aria-label="More panels"></div>
+    </div>
+    </div>
+
+    <div class="side side-right" id="side-right">
+      <div class="side-top" id="side-top"></div>
+      <div class="splitter" id="side-splitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Height of the object list" aria-controls="side-top" title="Drag, or use the up and down arrow keys, to give the list more or less room"></div>
+      <div class="tabs" id="side-tabs" role="tablist" aria-label="Settings"></div>
+    </div>
+  </main>
+
+  <nav class="dock" id="dock" aria-label="Panels"></nav>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="drop-hint" id="drop-hint" hidden>Drop a model, picture, sound or scene file</div>
+  <input type="file" id="file-input" hidden>
+  <input type="file" id="project-input" multiple accept=".json,application/json" hidden>
+  <noscript><p class="noscript">The editor needs JavaScript. Switch it on and reload this page.</p></noscript>
+  <section class="from-disk" id="from-disk" aria-labelledby="from-disk-title" hidden>
+    <div>
+      <h2 id="from-disk-title">The editor needs a small web server</h2>
+      <p>You opened this page straight from a folder. Browsers do not let a page load its other parts that way, so nothing here would work.</p>
+      <ol>
+        <li>Open a terminal (a window for typed commands) in the <strong>mini-engine</strong> folder, the one that holds the folders <strong>editor</strong> and <strong>docs</strong>.</li>
+        <li>Type this and press Enter: <code>python3 -m http.server 8000</code> It needs Python, a free program. On Windows, type <code>py</code> in place of <code>python3</code>.</li>
+        <li>Leave that window open, and open <a href="http://localhost:8000/">http://localhost:8000/</a> in this browser.</li>
+      </ol>
+      <p>More help is in the file <code>docs/HOW_TO_USE.md</code>, section 1.</p>
+    </div>
+  </section>
+  <script>
+    // An ordinary script, because the browser refuses the module below on a page opened from disk.
+    if (location.protocol === 'file:') {
+      for (const part of document.body.children) part.inert = true;
+      const note = document.getElementById('from-disk');
+      note.inert = false;
+      note.hidden = false;
+      document.title = 'Mini Engine needs a small web server';
+    }
+  </script>
+  <script type="module" src="./editor.js"></script>
+</body>
+</html>

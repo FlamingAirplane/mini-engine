@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "name": "2.5D platformer",
+  "settings": {
+    "sky": {
+      "color": "#9fd3f0"
+    },
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        2.5,
+        14
+      ],
+      "target": [
+        0,
+        2,
+        0
+      ],
+      "fov": 50
+    }
+  },
+  "assets": {},
+  "scripts": {
+    "platformer": {
+      "name": "Side-on platformer",
+      "source": "// Run with the arrow keys or A and D, jump with space or up. The camera stays to the side.\nclass Platformer extends Script {\n  speed = 5;     // metres per second\n  jump = 7;      // jump speed\n  gravity = 22;  // how fast it falls\n  fall = 0;\n\n  onStart() {\n    game.camera.follow(this.entity, [0, 2.5, 14], 6);\n  }\n\n  onUpdate(dt) {\n    const x = game.input.axis('x') * this.speed * dt;\n    this.fall -= this.gravity * dt;\n    const { grounded } = this.entity.moveCharacter([x, this.fall * dt, 0]);\n    if (grounded) {\n      this.fall = 0;\n      if (game.input.key('space', 'pressed') || game.input.key('up', 'pressed')) this.fall = this.jump;\n    }\n  }\n}\n"
+    }
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform": {
+        "position": [
+          4,
+          9,
+          6
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "intensity": 1.4
+        }
+      }
+    },
+    {
+      "id": "ground",
+      "name": "Ground",
+      "transform": {
+        "position": [
+          0,
+          -0.5,
+          0
+        ],
+        "scale": [
+          30,
+          1,
+          4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#5b8c5a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "ledge_a",
+      "name": "Ledge",
+      "transform": {
+        "position": [
+          -3,
+          0.4,
+          0
+        ],
+        "scale": [
+          3,
+          0.8,
+          3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#8d6e4f"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "ledge_b",
+      "name": "High ledge",
+      "transform": {
+        "position": [
+          1,
+          0.7,
+          0
+        ],
+        "scale": [
+          3,
+          1.4,
+          3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#8d6e4f"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "hero",
+      "name": "Hero",
+      "tags": [
+        "player"
+      ],
+      "transform": {
+        "position": [
+          -6,
+          0.6,
+          0
+        ]
+      },
+      "components": {
+        "collider": {
+          "shape": "capsule",
+          "radius": 0.3,
+          "height": 0.4
+        },
+        "rigidbody": {
+          "type": "kinematic",
+          "character": true
+        },
+        "mesh": {
+          "primitive": "cylinder"
+        },
+        "material": {
+          "color": "#e9a23b"
+        },
+        "script": {
+          "src": "platformer"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "presets": [
+    {
+      "id": "day",
+      "name": "Day",
+      "uri": "day/sky.webp",
+      "light": "day/light.hdr",
+      "sky": "#99add5",
+      "ground": "#73775f",
+      "credit": "Made for Mini Engine by examples/make-materials.mjs"
+    },
+    {
+      "id": "sunset",
+      "name": "Sunset",
+      "uri": "sunset/sky.webp",
+      "light": "sunset/light.hdr",
+      "sky": "#876476",
+      "ground": "#3c2c25",
+      "credit": "Made for Mini Engine by examples/make-materials.mjs"
+    },
+    {
+      "id": "night",
+      "name": "Night",
+      "uri": "night/sky.webp",
+      "light": "night/light.hdr",
+      "sky": "#3e424e",
+      "ground": "#0f1219",
+      "credit": "Made for Mini Engine by examples/make-materials.mjs"
+    },
+    {
+      "id": "studio",
+      "name": "Studio",
+      "uri": "studio/sky.webp",
+      "light": "studio/light.hdr",
+      "sky": "#9d9e9f",
+      "ground": "#707174",
+      "credit": "Made for Mini Engine by examples/make-materials.mjs"
+    }
+  ]
+}

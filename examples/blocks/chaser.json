@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "name": "Chaser",
+  "settings": {
+    "sky": {
+      "color": "#9cc7e8"
+    },
+    "fog": {
+      "enabled": false,
+      "color": "#c9d6e8",
+      "near": 20,
+      "far": 120
+    },
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        5.5,
+        9
+      ],
+      "target": [
+        0,
+        0.5,
+        0
+      ],
+      "fov": 50
+    }
+  },
+  "assets": {
+    "models": {},
+    "textures": {},
+    "audio": {}
+  },
+  "scripts": {
+    "chase": {
+      "name": "Chase",
+      "source": "class VisualScript extends Script {\n  dt = 1 / 60;\n\n  onUpdate(dt) {\n    this.dt = dt;\n    const v1 = game.find(\"Player\");\n    if (v1 === null) throw new Error(\"Find object found nothing called \\\"Player\\\".\");\n    const v2 = this.entity.distanceTo(v1);\n    const v3 = v2 < 5;\n    if (v3) {\n      const v4 = game.find(\"Player\");\n      if (v4 === null) throw new Error(\"Find object found nothing called \\\"Player\\\".\");\n      const out2 = this.entity.moveToward(v4, 2 * this.dt, 1);\n    }\n  }\n}",
+      "graph": {
+        "version": 1,
+        "comments": [
+          {
+            "id": "c1",
+            "text": "Come after the player when near, and stop one step away.",
+            "at": [
+              -20,
+              -120
+            ],
+            "size": [
+              760,
+              120
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "frame",
+            "type": "when.frame",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "player",
+            "type": "value.find",
+            "at": [
+              0,
+              200
+            ],
+            "set": {
+              "name": "Player"
+            }
+          },
+          {
+            "id": "self",
+            "type": "value.self",
+            "at": [
+              0,
+              320
+            ]
+          },
+          {
+            "id": "away",
+            "type": "value.distance",
+            "at": [
+              260,
+              240
+            ]
+          },
+          {
+            "id": "near",
+            "type": "value.number",
+            "at": [
+              260,
+              380
+            ],
+            "set": {
+              "number": 5
+            }
+          },
+          {
+            "id": "test",
+            "type": "value.compare",
+            "at": [
+              520,
+              300
+            ],
+            "set": {
+              "how": "<"
+            }
+          },
+          {
+            "id": "check",
+            "type": "flow.if",
+            "at": [
+              760,
+              0
+            ]
+          },
+          {
+            "id": "chase",
+            "type": "do.move-toward",
+            "at": [
+              1020,
+              0
+            ],
+            "set": {
+              "speed": 2,
+              "stopAt": 1
+            }
+          }
+        ],
+        "wires": [
+          [
+            "frame.next",
+            "check.run"
+          ],
+          [
+            "player.value",
+            "away.to"
+          ],
+          [
+            "self.value",
+            "away.from"
+          ],
+          [
+            "away.value",
+            "test.a"
+          ],
+          [
+            "near.value",
+            "test.b"
+          ],
+          [
+            "test.value",
+            "check.test"
+          ],
+          [
+            "check.yes",
+            "chase.run"
+          ],
+          [
+            "player.value",
+            "chase.goal"
+          ]
+        ]
+      }
+    }
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "name": "Floor",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          14,
+          0.2,
+          14
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#78a86a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          4,
+          8,
+          5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "color": "#fff6e8",
+          "intensity": 1.4,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "id": "player",
+      "name": "Player",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          0.5,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "sphere",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#4f86e0",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "enemy",
+      "name": "Enemy",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          -1.5,
+          0.5,
+          -1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cone",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#d9534f",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "chase",
+          "enabled": true
+        }
+      }
+    }
+  ]
+}

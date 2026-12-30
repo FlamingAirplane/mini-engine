@@ -1,0 +1,1803 @@
+{
+  "version": 1,
+  "name": "Coins",
+  "settings": {
+    "sky": {
+      "color": "#9cc7e8"
+    },
+    "fog": {
+      "enabled": false,
+      "color": "#c9d6e8",
+      "near": 20,
+      "far": 120
+    },
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        8,
+        11
+      ],
+      "target": [
+        0,
+        0.5,
+        -1
+      ],
+      "fov": 55
+    }
+  },
+  "assets": {
+    "models": {},
+    "textures": {},
+    "audio": {}
+  },
+  "scripts": {
+    "walk": {
+      "name": "Walk",
+      "source": "class VisualScript extends Script {\n  dt = 1 / 60;\n\n  onUpdate(dt) {\n    this.dt = dt;\n    if (game.input.key(\"right\")) {\n      this.entity.position.x += 4 * this.dt;\n    }\n    if (game.input.key(\"left\")) {\n      this.entity.position.x += -4 * this.dt;\n    }\n    if (game.input.key(\"up\")) {\n      this.entity.position.z += -4 * this.dt;\n    }\n    if (game.input.key(\"down\")) {\n      this.entity.position.z += 4 * this.dt;\n    }\n  }\n}",
+      "graph": {
+        "version": 1,
+        "comments": [
+          {
+            "id": "c1",
+            "text": "Arrow keys: each one moves the player while it is held.",
+            "at": [
+              -20,
+              -120
+            ],
+            "size": [
+              620,
+              120
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "right",
+            "type": "when.key",
+            "at": [
+              0,
+              0
+            ],
+            "set": {
+              "key": "right",
+              "moment": "is held"
+            }
+          },
+          {
+            "id": "right-move",
+            "type": "do.move",
+            "at": [
+              280,
+              0
+            ],
+            "set": {
+              "perSecond": true,
+              "by": [
+                4,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "id": "left",
+            "type": "when.key",
+            "at": [
+              0,
+              180
+            ],
+            "set": {
+              "key": "left",
+              "moment": "is held"
+            }
+          },
+          {
+            "id": "left-move",
+            "type": "do.move",
+            "at": [
+              280,
+              180
+            ],
+            "set": {
+              "perSecond": true,
+              "by": [
+                -4,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "id": "up",
+            "type": "when.key",
+            "at": [
+              0,
+              360
+            ],
+            "set": {
+              "key": "up",
+              "moment": "is held"
+            }
+          },
+          {
+            "id": "up-move",
+            "type": "do.move",
+            "at": [
+              280,
+              360
+            ],
+            "set": {
+              "perSecond": true,
+              "by": [
+                0,
+                0,
+                -4
+              ]
+            }
+          },
+          {
+            "id": "down",
+            "type": "when.key",
+            "at": [
+              0,
+              540
+            ],
+            "set": {
+              "key": "down",
+              "moment": "is held"
+            }
+          },
+          {
+            "id": "down-move",
+            "type": "do.move",
+            "at": [
+              280,
+              540
+            ],
+            "set": {
+              "perSecond": true,
+              "by": [
+                0,
+                0,
+                4
+              ]
+            }
+          }
+        ],
+        "wires": [
+          [
+            "right.next",
+            "right-move.run"
+          ],
+          [
+            "left.next",
+            "left-move.run"
+          ],
+          [
+            "up.next",
+            "up-move.run"
+          ],
+          [
+            "down.next",
+            "down-move.run"
+          ]
+        ]
+      }
+    },
+    "light-coin-1": {
+      "name": "Coin 1",
+      "source": "class VisualScript extends Script {\n  onStart() {\n    game.state[\"score\"] ??= 0;\n  }\n\n  onUpdate(dt) {\n    const v1 = game.find(\"Player\");\n    if (v1 === null) throw new Error(\"Find object found nothing called \\\"Player\\\".\");\n    const v2 = this.entity.distanceTo(v1);\n    const v3 = v2 < 0.8;\n    if (v3) {\n      game.state[\"score\"] += 1;\n      game.log(String(game.state[\"score\"]));\n      const v4 = game.find(\"Lamp 1\");\n      if (v4 === null) throw new Error(\"Find object found nothing called \\\"Lamp 1\\\".\");\n      v4.setColor(\"#ffd166\");\n      this.entity.destroy();\n    }\n  }\n}",
+      "graph": {
+        "version": 1,
+        "variables": [
+          {
+            "name": "score",
+            "type": "number",
+            "start": 0,
+            "shared": true
+          }
+        ],
+        "comments": [
+          {
+            "id": "c1",
+            "text": "When the player comes close: add a point, light the lamp and take the coin away.",
+            "at": [
+              -20,
+              -140
+            ],
+            "size": [
+              820,
+              140
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "frame",
+            "type": "when.frame",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "player",
+            "type": "value.find",
+            "at": [
+              0,
+              220
+            ],
+            "set": {
+              "name": "Player"
+            }
+          },
+          {
+            "id": "self",
+            "type": "value.self",
+            "at": [
+              0,
+              340
+            ]
+          },
+          {
+            "id": "away",
+            "type": "value.distance",
+            "at": [
+              260,
+              260
+            ]
+          },
+          {
+            "id": "reach",
+            "type": "value.number",
+            "at": [
+              260,
+              400
+            ],
+            "set": {
+              "number": 0.8
+            }
+          },
+          {
+            "id": "test",
+            "type": "value.compare",
+            "at": [
+              520,
+              320
+            ],
+            "set": {
+              "how": "<"
+            }
+          },
+          {
+            "id": "check",
+            "type": "flow.if",
+            "at": [
+              760,
+              0
+            ]
+          },
+          {
+            "id": "add",
+            "type": "memory.change",
+            "at": [
+              1020,
+              0
+            ],
+            "set": {
+              "variable": "score",
+              "by": 1
+            }
+          },
+          {
+            "id": "read",
+            "type": "memory.read",
+            "at": [
+              1020,
+              180
+            ],
+            "set": {
+              "variable": "score"
+            }
+          },
+          {
+            "id": "say",
+            "type": "do.log",
+            "at": [
+              1280,
+              0
+            ]
+          },
+          {
+            "id": "lamp",
+            "type": "value.find",
+            "at": [
+              1020,
+              320
+            ],
+            "set": {
+              "name": "Lamp 1"
+            }
+          },
+          {
+            "id": "light",
+            "type": "do.colour",
+            "at": [
+              1280,
+              180
+            ],
+            "set": {
+              "colour": "#ffd166"
+            }
+          },
+          {
+            "id": "gone",
+            "type": "do.remove",
+            "at": [
+              1540,
+              0
+            ]
+          }
+        ],
+        "wires": [
+          [
+            "frame.next",
+            "check.run"
+          ],
+          [
+            "player.value",
+            "away.to"
+          ],
+          [
+            "self.value",
+            "away.from"
+          ],
+          [
+            "away.value",
+            "test.a"
+          ],
+          [
+            "reach.value",
+            "test.b"
+          ],
+          [
+            "test.value",
+            "check.test"
+          ],
+          [
+            "check.yes",
+            "add.run"
+          ],
+          [
+            "add.next",
+            "say.run"
+          ],
+          [
+            "read.value",
+            "say.value"
+          ],
+          [
+            "say.next",
+            "light.run"
+          ],
+          [
+            "light.next",
+            "gone.run"
+          ],
+          [
+            "lamp.value",
+            "light.target"
+          ],
+          [
+            "self.value",
+            "gone.target"
+          ]
+        ]
+      }
+    },
+    "light-coin-2": {
+      "name": "Coin 2",
+      "source": "class VisualScript extends Script {\n  onStart() {\n    game.state[\"score\"] ??= 0;\n  }\n\n  onUpdate(dt) {\n    const v1 = game.find(\"Player\");\n    if (v1 === null) throw new Error(\"Find object found nothing called \\\"Player\\\".\");\n    const v2 = this.entity.distanceTo(v1);\n    const v3 = v2 < 0.8;\n    if (v3) {\n      game.state[\"score\"] += 1;\n      game.log(String(game.state[\"score\"]));\n      const v4 = game.find(\"Lamp 2\");\n      if (v4 === null) throw new Error(\"Find object found nothing called \\\"Lamp 2\\\".\");\n      v4.setColor(\"#ffd166\");\n      this.entity.destroy();\n    }\n  }\n}",
+      "graph": {
+        "version": 1,
+        "variables": [
+          {
+            "name": "score",
+            "type": "number",
+            "start": 0,
+            "shared": true
+          }
+        ],
+        "comments": [
+          {
+            "id": "c1",
+            "text": "When the player comes close: add a point, light the lamp and take the coin away.",
+            "at": [
+              -20,
+              -140
+            ],
+            "size": [
+              820,
+              140
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "frame",
+            "type": "when.frame",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "player",
+            "type": "value.find",
+            "at": [
+              0,
+              220
+            ],
+            "set": {
+              "name": "Player"
+            }
+          },
+          {
+            "id": "self",
+            "type": "value.self",
+            "at": [
+              0,
+              340
+            ]
+          },
+          {
+            "id": "away",
+            "type": "value.distance",
+            "at": [
+              260,
+              260
+            ]
+          },
+          {
+            "id": "reach",
+            "type": "value.number",
+            "at": [
+              260,
+              400
+            ],
+            "set": {
+              "number": 0.8
+            }
+          },
+          {
+            "id": "test",
+            "type": "value.compare",
+            "at": [
+              520,
+              320
+            ],
+            "set": {
+              "how": "<"
+            }
+          },
+          {
+            "id": "check",
+            "type": "flow.if",
+            "at": [
+              760,
+              0
+            ]
+          },
+          {
+            "id": "add",
+            "type": "memory.change",
+            "at": [
+              1020,
+              0
+            ],
+            "set": {
+              "variable": "score",
+              "by": 1
+            }
+          },
+          {
+            "id": "read",
+            "type": "memory.read",
+            "at": [
+              1020,
+              180
+            ],
+            "set": {
+              "variable": "score"
+            }
+          },
+          {
+            "id": "say",
+            "type": "do.log",
+            "at": [
+              1280,
+              0
+            ]
+          },
+          {
+            "id": "lamp",
+            "type": "value.find",
+            "at": [
+              1020,
+              320
+            ],
+            "set": {
+              "name": "Lamp 2"
+            }
+          },
+          {
+            "id": "light",
+            "type": "do.colour",
+            "at": [
+              1280,
+              180
+            ],
+            "set": {
+              "colour": "#ffd166"
+            }
+          },
+          {
+            "id": "gone",
+            "type": "do.remove",
+            "at": [
+              1540,
+              0
+            ]
+          }
+        ],
+        "wires": [
+          [
+            "frame.next",
+            "check.run"
+          ],
+          [
+            "player.value",
+            "away.to"
+          ],
+          [
+            "self.value",
+            "away.from"
+          ],
+          [
+            "away.value",
+            "test.a"
+          ],
+          [
+            "reach.value",
+            "test.b"
+          ],
+          [
+            "test.value",
+            "check.test"
+          ],
+          [
+            "check.yes",
+            "add.run"
+          ],
+          [
+            "add.next",
+            "say.run"
+          ],
+          [
+            "read.value",
+            "say.value"
+          ],
+          [
+            "say.next",
+            "light.run"
+          ],
+          [
+            "light.next",
+            "gone.run"
+          ],
+          [
+            "lamp.value",
+            "light.target"
+          ],
+          [
+            "self.value",
+            "gone.target"
+          ]
+        ]
+      }
+    },
+    "light-coin-3": {
+      "name": "Coin 3",
+      "source": "class VisualScript extends Script {\n  onStart() {\n    game.state[\"score\"] ??= 0;\n  }\n\n  onUpdate(dt) {\n    const v1 = game.find(\"Player\");\n    if (v1 === null) throw new Error(\"Find object found nothing called \\\"Player\\\".\");\n    const v2 = this.entity.distanceTo(v1);\n    const v3 = v2 < 0.8;\n    if (v3) {\n      game.state[\"score\"] += 1;\n      game.log(String(game.state[\"score\"]));\n      const v4 = game.find(\"Lamp 3\");\n      if (v4 === null) throw new Error(\"Find object found nothing called \\\"Lamp 3\\\".\");\n      v4.setColor(\"#ffd166\");\n      this.entity.destroy();\n    }\n  }\n}",
+      "graph": {
+        "version": 1,
+        "variables": [
+          {
+            "name": "score",
+            "type": "number",
+            "start": 0,
+            "shared": true
+          }
+        ],
+        "comments": [
+          {
+            "id": "c1",
+            "text": "When the player comes close: add a point, light the lamp and take the coin away.",
+            "at": [
+              -20,
+              -140
+            ],
+            "size": [
+              820,
+              140
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "frame",
+            "type": "when.frame",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "player",
+            "type": "value.find",
+            "at": [
+              0,
+              220
+            ],
+            "set": {
+              "name": "Player"
+            }
+          },
+          {
+            "id": "self",
+            "type": "value.self",
+            "at": [
+              0,
+              340
+            ]
+          },
+          {
+            "id": "away",
+            "type": "value.distance",
+            "at": [
+              260,
+              260
+            ]
+          },
+          {
+            "id": "reach",
+            "type": "value.number",
+            "at": [
+              260,
+              400
+            ],
+            "set": {
+              "number": 0.8
+            }
+          },
+          {
+            "id": "test",
+            "type": "value.compare",
+            "at": [
+              520,
+              320
+            ],
+            "set": {
+              "how": "<"
+            }
+          },
+          {
+            "id": "check",
+            "type": "flow.if",
+            "at": [
+              760,
+              0
+            ]
+          },
+          {
+            "id": "add",
+            "type": "memory.change",
+            "at": [
+              1020,
+              0
+            ],
+            "set": {
+              "variable": "score",
+              "by": 1
+            }
+          },
+          {
+            "id": "read",
+            "type": "memory.read",
+            "at": [
+              1020,
+              180
+            ],
+            "set": {
+              "variable": "score"
+            }
+          },
+          {
+            "id": "say",
+            "type": "do.log",
+            "at": [
+              1280,
+              0
+            ]
+          },
+          {
+            "id": "lamp",
+            "type": "value.find",
+            "at": [
+              1020,
+              320
+            ],
+            "set": {
+              "name": "Lamp 3"
+            }
+          },
+          {
+            "id": "light",
+            "type": "do.colour",
+            "at": [
+              1280,
+              180
+            ],
+            "set": {
+              "colour": "#ffd166"
+            }
+          },
+          {
+            "id": "gone",
+            "type": "do.remove",
+            "at": [
+              1540,
+              0
+            ]
+          }
+        ],
+        "wires": [
+          [
+            "frame.next",
+            "check.run"
+          ],
+          [
+            "player.value",
+            "away.to"
+          ],
+          [
+            "self.value",
+            "away.from"
+          ],
+          [
+            "away.value",
+            "test.a"
+          ],
+          [
+            "reach.value",
+            "test.b"
+          ],
+          [
+            "test.value",
+            "check.test"
+          ],
+          [
+            "check.yes",
+            "add.run"
+          ],
+          [
+            "add.next",
+            "say.run"
+          ],
+          [
+            "read.value",
+            "say.value"
+          ],
+          [
+            "say.next",
+            "light.run"
+          ],
+          [
+            "light.next",
+            "gone.run"
+          ],
+          [
+            "lamp.value",
+            "light.target"
+          ],
+          [
+            "self.value",
+            "gone.target"
+          ]
+        ]
+      }
+    },
+    "light-coin-4": {
+      "name": "Coin 4",
+      "source": "class VisualScript extends Script {\n  onStart() {\n    game.state[\"score\"] ??= 0;\n  }\n\n  onUpdate(dt) {\n    const v1 = game.find(\"Player\");\n    if (v1 === null) throw new Error(\"Find object found nothing called \\\"Player\\\".\");\n    const v2 = this.entity.distanceTo(v1);\n    const v3 = v2 < 0.8;\n    if (v3) {\n      game.state[\"score\"] += 1;\n      game.log(String(game.state[\"score\"]));\n      const v4 = game.find(\"Lamp 4\");\n      if (v4 === null) throw new Error(\"Find object found nothing called \\\"Lamp 4\\\".\");\n      v4.setColor(\"#ffd166\");\n      this.entity.destroy();\n    }\n  }\n}",
+      "graph": {
+        "version": 1,
+        "variables": [
+          {
+            "name": "score",
+            "type": "number",
+            "start": 0,
+            "shared": true
+          }
+        ],
+        "comments": [
+          {
+            "id": "c1",
+            "text": "When the player comes close: add a point, light the lamp and take the coin away.",
+            "at": [
+              -20,
+              -140
+            ],
+            "size": [
+              820,
+              140
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "frame",
+            "type": "when.frame",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "player",
+            "type": "value.find",
+            "at": [
+              0,
+              220
+            ],
+            "set": {
+              "name": "Player"
+            }
+          },
+          {
+            "id": "self",
+            "type": "value.self",
+            "at": [
+              0,
+              340
+            ]
+          },
+          {
+            "id": "away",
+            "type": "value.distance",
+            "at": [
+              260,
+              260
+            ]
+          },
+          {
+            "id": "reach",
+            "type": "value.number",
+            "at": [
+              260,
+              400
+            ],
+            "set": {
+              "number": 0.8
+            }
+          },
+          {
+            "id": "test",
+            "type": "value.compare",
+            "at": [
+              520,
+              320
+            ],
+            "set": {
+              "how": "<"
+            }
+          },
+          {
+            "id": "check",
+            "type": "flow.if",
+            "at": [
+              760,
+              0
+            ]
+          },
+          {
+            "id": "add",
+            "type": "memory.change",
+            "at": [
+              1020,
+              0
+            ],
+            "set": {
+              "variable": "score",
+              "by": 1
+            }
+          },
+          {
+            "id": "read",
+            "type": "memory.read",
+            "at": [
+              1020,
+              180
+            ],
+            "set": {
+              "variable": "score"
+            }
+          },
+          {
+            "id": "say",
+            "type": "do.log",
+            "at": [
+              1280,
+              0
+            ]
+          },
+          {
+            "id": "lamp",
+            "type": "value.find",
+            "at": [
+              1020,
+              320
+            ],
+            "set": {
+              "name": "Lamp 4"
+            }
+          },
+          {
+            "id": "light",
+            "type": "do.colour",
+            "at": [
+              1280,
+              180
+            ],
+            "set": {
+              "colour": "#ffd166"
+            }
+          },
+          {
+            "id": "gone",
+            "type": "do.remove",
+            "at": [
+              1540,
+              0
+            ]
+          }
+        ],
+        "wires": [
+          [
+            "frame.next",
+            "check.run"
+          ],
+          [
+            "player.value",
+            "away.to"
+          ],
+          [
+            "self.value",
+            "away.from"
+          ],
+          [
+            "away.value",
+            "test.a"
+          ],
+          [
+            "reach.value",
+            "test.b"
+          ],
+          [
+            "test.value",
+            "check.test"
+          ],
+          [
+            "check.yes",
+            "add.run"
+          ],
+          [
+            "add.next",
+            "say.run"
+          ],
+          [
+            "read.value",
+            "say.value"
+          ],
+          [
+            "say.next",
+            "light.run"
+          ],
+          [
+            "light.next",
+            "gone.run"
+          ],
+          [
+            "lamp.value",
+            "light.target"
+          ],
+          [
+            "self.value",
+            "gone.target"
+          ]
+        ]
+      }
+    },
+    "light-coin-5": {
+      "name": "Coin 5",
+      "source": "class VisualScript extends Script {\n  onStart() {\n    game.state[\"score\"] ??= 0;\n  }\n\n  onUpdate(dt) {\n    const v1 = game.find(\"Player\");\n    if (v1 === null) throw new Error(\"Find object found nothing called \\\"Player\\\".\");\n    const v2 = this.entity.distanceTo(v1);\n    const v3 = v2 < 0.8;\n    if (v3) {\n      game.state[\"score\"] += 1;\n      game.log(String(game.state[\"score\"]));\n      const v4 = game.find(\"Lamp 5\");\n      if (v4 === null) throw new Error(\"Find object found nothing called \\\"Lamp 5\\\".\");\n      v4.setColor(\"#ffd166\");\n      this.entity.destroy();\n    }\n  }\n}",
+      "graph": {
+        "version": 1,
+        "variables": [
+          {
+            "name": "score",
+            "type": "number",
+            "start": 0,
+            "shared": true
+          }
+        ],
+        "comments": [
+          {
+            "id": "c1",
+            "text": "When the player comes close: add a point, light the lamp and take the coin away.",
+            "at": [
+              -20,
+              -140
+            ],
+            "size": [
+              820,
+              140
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "frame",
+            "type": "when.frame",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "player",
+            "type": "value.find",
+            "at": [
+              0,
+              220
+            ],
+            "set": {
+              "name": "Player"
+            }
+          },
+          {
+            "id": "self",
+            "type": "value.self",
+            "at": [
+              0,
+              340
+            ]
+          },
+          {
+            "id": "away",
+            "type": "value.distance",
+            "at": [
+              260,
+              260
+            ]
+          },
+          {
+            "id": "reach",
+            "type": "value.number",
+            "at": [
+              260,
+              400
+            ],
+            "set": {
+              "number": 0.8
+            }
+          },
+          {
+            "id": "test",
+            "type": "value.compare",
+            "at": [
+              520,
+              320
+            ],
+            "set": {
+              "how": "<"
+            }
+          },
+          {
+            "id": "check",
+            "type": "flow.if",
+            "at": [
+              760,
+              0
+            ]
+          },
+          {
+            "id": "add",
+            "type": "memory.change",
+            "at": [
+              1020,
+              0
+            ],
+            "set": {
+              "variable": "score",
+              "by": 1
+            }
+          },
+          {
+            "id": "read",
+            "type": "memory.read",
+            "at": [
+              1020,
+              180
+            ],
+            "set": {
+              "variable": "score"
+            }
+          },
+          {
+            "id": "say",
+            "type": "do.log",
+            "at": [
+              1280,
+              0
+            ]
+          },
+          {
+            "id": "lamp",
+            "type": "value.find",
+            "at": [
+              1020,
+              320
+            ],
+            "set": {
+              "name": "Lamp 5"
+            }
+          },
+          {
+            "id": "light",
+            "type": "do.colour",
+            "at": [
+              1280,
+              180
+            ],
+            "set": {
+              "colour": "#ffd166"
+            }
+          },
+          {
+            "id": "gone",
+            "type": "do.remove",
+            "at": [
+              1540,
+              0
+            ]
+          }
+        ],
+        "wires": [
+          [
+            "frame.next",
+            "check.run"
+          ],
+          [
+            "player.value",
+            "away.to"
+          ],
+          [
+            "self.value",
+            "away.from"
+          ],
+          [
+            "away.value",
+            "test.a"
+          ],
+          [
+            "reach.value",
+            "test.b"
+          ],
+          [
+            "test.value",
+            "check.test"
+          ],
+          [
+            "check.yes",
+            "add.run"
+          ],
+          [
+            "add.next",
+            "say.run"
+          ],
+          [
+            "read.value",
+            "say.value"
+          ],
+          [
+            "say.next",
+            "light.run"
+          ],
+          [
+            "light.next",
+            "gone.run"
+          ],
+          [
+            "lamp.value",
+            "light.target"
+          ],
+          [
+            "self.value",
+            "gone.target"
+          ]
+        ]
+      }
+    }
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "name": "Floor",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          12,
+          0.2,
+          12
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#78a86a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          4,
+          8,
+          5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "color": "#fff6e8",
+          "intensity": 1.4,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "id": "player",
+      "name": "Player",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          0.5,
+          4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "sphere",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#4f86e0",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "walk",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": "board",
+      "name": "Lamp board",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          2.4,
+          -5.3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          6,
+          0.2,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#5b4a3a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "coin-1",
+      "name": "Coin 1",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          -2.4,
+          0.6,
+          0
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "torus",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#e8c34a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "light-coin-1",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": "lamp-1",
+      "name": "Lamp 1",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          -2.4,
+          2.4,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "sphere",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#5b6270",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "coin-2",
+      "name": "Coin 2",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          2.4,
+          0.6,
+          0
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "torus",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#e8c34a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "light-coin-2",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": "lamp-2",
+      "name": "Lamp 2",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          -1.2,
+          2.4,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "sphere",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#5b6270",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "coin-3",
+      "name": "Coin 3",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          -1.6,
+          0.6,
+          -2
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "torus",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#e8c34a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "light-coin-3",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": "lamp-3",
+      "name": "Lamp 3",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          2.4,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "sphere",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#5b6270",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "coin-4",
+      "name": "Coin 4",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          1.6,
+          0.6,
+          -2
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "torus",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#e8c34a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "light-coin-4",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": "lamp-4",
+      "name": "Lamp 4",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          1.1999999999999997,
+          2.4,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "sphere",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#5b6270",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "coin-5",
+      "name": "Coin 5",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          0
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "torus",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#e8c34a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "light-coin-5",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": "lamp-5",
+      "name": "Lamp 5",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          2.4,
+          2.4,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "sphere",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#5b6270",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    }
+  ]
+}

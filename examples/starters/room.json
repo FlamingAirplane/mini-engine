@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "name": "Room",
+  "settings": {
+    "sky": {
+      "color": "#e8dcc8"
+    },
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        1.6,
+        -3.5
+      ],
+      "target": [
+        0,
+        1.1,
+        5
+      ],
+      "fov": 50
+    }
+  },
+  "assets": {},
+  "scripts": {
+    "door": {
+      "name": "Door",
+      "source": "// Slides up and down on each click.\nclass Door extends Script {\n  height = 2.2; // metres it rises when it opens\n  open = false;\n\n  onClick() {\n    this.open = !this.open;\n    this.entity.position.y += this.open ? this.height : -this.height;\n  }\n}\n"
+    }
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform": {
+        "position": [
+          4,
+          9,
+          6
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "intensity": 1.4
+        }
+      }
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "scale": [
+          10,
+          0.2,
+          10
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#8d6e4f"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_back",
+      "name": "Back wall",
+      "transform": {
+        "position": [
+          0,
+          1.5,
+          -5
+        ],
+        "scale": [
+          10,
+          3,
+          0.3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_left",
+      "name": "Left wall",
+      "transform": {
+        "position": [
+          -5,
+          1.5,
+          0
+        ],
+        "scale": [
+          0.3,
+          3,
+          10
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_right",
+      "name": "Right wall",
+      "transform": {
+        "position": [
+          5,
+          1.5,
+          0
+        ],
+        "scale": [
+          0.3,
+          3,
+          10
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_front_left",
+      "name": "Front wall left",
+      "transform": {
+        "position": [
+          -2.8,
+          1.5,
+          5
+        ],
+        "scale": [
+          4.4,
+          3,
+          0.3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_front_right",
+      "name": "Front wall right",
+      "transform": {
+        "position": [
+          2.8,
+          1.5,
+          5
+        ],
+        "scale": [
+          4.4,
+          3,
+          0.3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_front_top",
+      "name": "Front wall lintel",
+      "transform": {
+        "position": [
+          0,
+          2.6,
+          5
+        ],
+        "scale": [
+          1.2,
+          0.8,
+          0.3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "transform": {
+        "position": [
+          0,
+          0.45,
+          1
+        ],
+        "scale": [
+          2,
+          0.1,
+          1
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#6b4f36"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "door",
+      "name": "Door",
+      "transform": {
+        "position": [
+          0,
+          1.1,
+          5
+        ],
+        "scale": [
+          1.2,
+          2.2,
+          0.2
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#4a3425"
+        },
+        "collider": {
+          "shape": "box"
+        },
+        "script": {
+          "src": "door"
+        }
+      }
+    },
+    {
+      "id": "lamp_stand",
+      "name": "Lamp stand",
+      "transform": {
+        "position": [
+          3.5,
+          0.6,
+          0
+        ],
+        "scale": [
+          0.2,
+          1.2,
+          0.2
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#444444"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "name": "Top-down",
+  "settings": {
+    "sky": {
+      "color": "#bfe3f2"
+    },
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        12,
+        0.01
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fov": 45
+    }
+  },
+  "assets": {},
+  "scripts": {
+    "top-down": {
+      "name": "Top-down walk",
+      "source": "// Walk with W A S D or the arrow keys. The camera looks down from above.\nclass TopDown extends Script {\n  speed = 4; // metres per second\n\n  onStart() {\n    game.camera.follow(this.entity, [0, 12, 0.01], 6);\n  }\n\n  onUpdate(dt) {\n    const x = game.input.axis('x') * this.speed * dt;\n    const z = -game.input.axis('y') * this.speed * dt;\n    this.entity.moveCharacter([x, -0.1, z]);\n  }\n}\n"
+    }
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform": {
+        "position": [
+          4,
+          9,
+          6
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "intensity": 1.4
+        }
+      }
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "scale": [
+          24,
+          0.2,
+          24
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#7a8f6b"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_back",
+      "name": "Back wall",
+      "transform": {
+        "position": [
+          0,
+          0.4,
+          -10
+        ],
+        "scale": [
+          20,
+          0.8,
+          0.3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_front",
+      "name": "Front wall",
+      "transform": {
+        "position": [
+          0,
+          0.4,
+          10
+        ],
+        "scale": [
+          20,
+          0.8,
+          0.3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_left",
+      "name": "Left wall",
+      "transform": {
+        "position": [
+          -10,
+          0.4,
+          0
+        ],
+        "scale": [
+          0.3,
+          0.8,
+          20
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_right",
+      "name": "Right wall",
+      "transform": {
+        "position": [
+          10,
+          0.4,
+          0
+        ],
+        "scale": [
+          0.3,
+          0.8,
+          20
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "block_a",
+      "name": "Block",
+      "transform": {
+        "position": [
+          -3,
+          0.5,
+          2
+        ],
+        "scale": [
+          2,
+          1,
+          2
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#8d6e4f"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "block_b",
+      "name": "Block 2",
+      "transform": {
+        "position": [
+          4,
+          0.5,
+          -3
+        ],
+        "scale": [
+          2,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#8d6e4f"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "hero",
+      "name": "Hero",
+      "tags": [
+        "player"
+      ],
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          0
+        ]
+      },
+      "components": {
+        "collider": {
+          "shape": "capsule",
+          "radius": 0.3,
+          "height": 0.4
+        },
+        "rigidbody": {
+          "type": "kinematic",
+          "character": true
+        },
+        "mesh": {
+          "primitive": "cylinder"
+        },
+        "material": {
+          "color": "#e9a23b"
+        },
+        "script": {
+          "src": "top-down"
+        }
+      }
+    }
+  ]
+}

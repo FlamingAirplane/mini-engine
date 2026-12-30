@@ -1,0 +1,74 @@
+[
+  {
+    "id": "coin-roll",
+    "name": "Coin roll",
+    "description": "Roll the ball into all six coins. Keys, on-screen stick, or hold the mouse or a finger.",
+    "scene": "coin-roll.json"
+  },
+  {
+    "id": "hop-home",
+    "name": "Hop home",
+    "description": "Jump across the gaps, ride the moving platform and bring all six coins home.",
+    "scene": "hop-home.json"
+  },
+  {
+    "id": "sound-blocks",
+    "name": "Sound blocks",
+    "description": "Tap a block to hear its sound. Tap the yellow ball to switch the music off and on.",
+    "scene": "sound-blocks.json"
+  },
+  {
+    "id": "room",
+    "name": "The owner's room",
+    "description": "A furnished 3D room. In Play, drag to look around and click the light switch, the record player, the door, the computer, the arcade machine or the TV. Click a wall to look out at a forest, a sunset, a city at night or a nebula.",
+    "scene": "room/room.json"
+  },
+  {
+    "id": "blocks-door",
+    "name": "Blocks: Door",
+    "description": "Click the door: it swings open, and back on the next click.",
+    "scene": "blocks/door.json"
+  },
+  {
+    "id": "blocks-light-switch",
+    "name": "Blocks: Light switch",
+    "description": "Click the switch: the lamp goes off, and on again next time.",
+    "scene": "blocks/light-switch.json"
+  },
+  {
+    "id": "blocks-jump-pad",
+    "name": "Blocks: Jump pad",
+    "description": "Every landing on the pad is pushed up again.",
+    "scene": "blocks/jump-pad.json"
+  },
+  {
+    "id": "blocks-platform",
+    "name": "Blocks: Moving platform",
+    "description": "A platform goes 5 m away and back.",
+    "scene": "blocks/platform.json"
+  },
+  {
+    "id": "blocks-chaser",
+    "name": "Blocks: Chaser",
+    "description": "It comes after the player when near, and stops one step away.",
+    "scene": "blocks/chaser.json"
+  },
+  {
+    "id": "blocks-coins",
+    "name": "Blocks: Coins",
+    "description": "Walk with the arrow keys or the on-screen stick and collect the coins. Each one lights a lamp.",
+    "scene": "blocks/coins.json"
+  },
+  {
+    "id": "rays-two-rooms",
+    "name": "Sound through a door",
+    "description": "A steady hiss (standing in for a music box) in the next room. Its sound comes through the open door: a little muffled, and from the door side. Drag to look around.",
+    "scene": "rays/two-rooms.json"
+  },
+  {
+    "id": "rays-open-area",
+    "name": "Sound in the open",
+    "description": "A steady hiss (standing in for a campfire) in an open field: no room echo, nothing in its way.",
+    "scene": "rays/open-area.json"
+  }
+]

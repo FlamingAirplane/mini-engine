@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "name": "Open area",
+  "settings": {
+    "sky": {
+      "color": "#9ec5e8"
+    },
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        1.6,
+        0
+      ],
+      "target": [
+        4,
+        1.6,
+        0
+      ],
+      "fov": 60
+    },
+    "audio": {
+      "rays": true
+    }
+  },
+  "assets": {
+    "audio": {
+      "hiss": {
+        "uri": "hiss.wav",
+        "name": "Hiss, one-second noise loop"
+      }
+    }
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform": {
+        "position": [
+          4,
+          8,
+          5
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "intensity": 1.4
+        }
+      }
+    },
+    {
+      "id": "ground",
+      "name": "Ground",
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "scale": [
+          40,
+          0.2,
+          40
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#78a86a",
+          "acoustic": "cloth"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "crate-east",
+      "name": "Crate, far east",
+      "transform": {
+        "position": [
+          9,
+          0.5,
+          -8
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c98b4a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "crate-west",
+      "name": "Crate, far west",
+      "transform": {
+        "position": [
+          -10,
+          0.5,
+          6
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c98b4a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "tree-north",
+      "name": "Tree block, north",
+      "transform": {
+        "position": [
+          6,
+          1.5,
+          10
+        ],
+        "scale": [
+          1,
+          3,
+          1
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#3f7a3a",
+          "acoustic": "wood"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "campfire-sound",
+      "name": "Hiss standing in for a campfire, to the east",
+      "transform": {
+        "position": [
+          4,
+          1,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#ff9f1c"
+        },
+        "audio": {
+          "sound": "hiss",
+          "loop": true,
+          "playOnStart": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "name": "Empty",
+  "settings": {
+    "sky": {
+      "color": "#bfe3f2"
+    },
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        9,
+        9
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fov": 50
+    }
+  },
+  "assets": {},
+  "scripts": {},
+  "entities": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform": {
+        "position": [
+          4,
+          9,
+          6
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "intensity": 1.4
+        }
+      }
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "scale": [
+          20,
+          0.2,
+          20
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#7a8f6b"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    }
+  ]
+}

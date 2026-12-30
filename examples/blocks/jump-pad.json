@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "name": "Jump pad",
+  "settings": {
+    "sky": {
+      "color": "#9cc7e8"
+    },
+    "fog": {
+      "enabled": false,
+      "color": "#c9d6e8",
+      "near": 20,
+      "far": 120
+    },
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        5,
+        4.5,
+        6.5
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "fov": 50
+    }
+  },
+  "assets": {
+    "models": {},
+    "textures": {},
+    "audio": {}
+  },
+  "scripts": {
+    "bounce": {
+      "name": "Bounce",
+      "source": "class VisualScript extends Script {\n  onCollision(other) {\n    other.applyImpulse(0, 7, 0);\n  }\n}",
+      "graph": {
+        "version": 1,
+        "comments": [
+          {
+            "id": "c1",
+            "text": "Every landing is pushed up again.",
+            "at": [
+              -20,
+              -110
+            ],
+            "size": [
+              560,
+              100
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "touch",
+            "type": "when.touch",
+            "at": [
+              0,
+              0
+            ],
+            "set": {
+              "moment": "begins"
+            }
+          },
+          {
+            "id": "push",
+            "type": "do.push",
+            "at": [
+              260,
+              0
+            ],
+            "set": {
+              "by": [
+                0,
+                7,
+                0
+              ]
+            }
+          }
+        ],
+        "wires": [
+          [
+            "touch.next",
+            "push.run"
+          ],
+          [
+            "touch.other",
+            "push.target"
+          ]
+        ]
+      }
+    }
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "name": "Floor",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          10,
+          0.2,
+          10
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#78a86a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "collider": {
+          "shape": "box",
+          "size": [
+            10,
+            0.2,
+            10
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "isTrigger": false
+        },
+        "rigidbody": {
+          "type": "static",
+          "mass": 1,
+          "friction": 0.5,
+          "restitution": 0,
+          "linearDamping": 0,
+          "angularDamping": 0,
+          "gravityScale": 1,
+          "layer": 0,
+          "mask": 65535,
+          "character": false
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          4,
+          8,
+          5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "color": "#fff6e8",
+          "intensity": 1.4,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "id": "pad",
+      "name": "Jump pad",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          0.15,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          2,
+          0.3,
+          2
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#e06c4f",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "bounce",
+          "enabled": true
+        },
+        "collider": {
+          "shape": "box",
+          "size": [
+            2,
+            0.3,
+            2
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "isTrigger": false
+        },
+        "rigidbody": {
+          "type": "static",
+          "mass": 1,
+          "friction": 0.5,
+          "restitution": 0,
+          "linearDamping": 0,
+          "angularDamping": 0,
+          "gravityScale": 1,
+          "layer": 0,
+          "mask": 65535,
+          "character": false
+        }
+      }
+    },
+    {
+      "id": "ball",
+      "name": "Ball",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          3,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "sphere",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#4f86e0",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "collider": {
+          "shape": "sphere",
+          "radius": 0.4,
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "isTrigger": false
+        },
+        "rigidbody": {
+          "type": "dynamic",
+          "mass": 1,
+          "friction": 0.5,
+          "restitution": 0.1,
+          "linearDamping": 0,
+          "angularDamping": 0,
+          "gravityScale": 1,
+          "layer": 0,
+          "mask": 65535,
+          "character": false
+        }
+      }
+    }
+  ]
+}

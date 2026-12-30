@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "name": "First person",
+  "settings": {
+    "sky": {
+      "color": "#bfe3f2"
+    },
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        1.6,
+        6
+      ],
+      "target": [
+        0,
+        1.6,
+        0
+      ],
+      "fov": 65
+    }
+  },
+  "assets": {},
+  "scripts": {
+    "first-person": {
+      "name": "First-person walk",
+      "source": "// Walk with W A S D or the arrow keys. Drag with the mouse (or a finger) to look round.\nclass FirstPerson extends Script {\n  speed = 3;       // metres per second\n  turn = 0.005;    // radians per pixel of drag\n  eye = 0.6;       // camera height above the feet\n  yaw = 0;         // which way the player faces\n  fall = 0;\n\n  onUpdate(dt) {\n    const pointer = game.input.pointer;\n    if (pointer.down) this.yaw -= pointer.dx * this.turn;\n    const forward = game.input.axis('y') * this.speed * dt;\n    const side = game.input.axis('x') * this.speed * dt;\n    const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw); // ahead\n    const sx = Math.cos(this.yaw), sz = -Math.sin(this.yaw);  // to the right\n    this.fall -= 9.81 * dt;\n    const { grounded } = this.entity.moveCharacter([fx * forward + sx * side, this.fall * dt, fz * forward + sz * side]);\n    if (grounded) this.fall = 0;\n    const p = this.entity.position;\n    game.camera.position.set(p.x, p.y + this.eye, p.z);\n    game.camera.lookAt([p.x + fx, p.y + this.eye, p.z + fz]);\n  }\n}\n"
+    }
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform": {
+        "position": [
+          4,
+          9,
+          6
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "intensity": 1.4
+        }
+      }
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "scale": [
+          30,
+          0.2,
+          30
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#7a8f6b"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_back",
+      "name": "Back wall",
+      "transform": {
+        "position": [
+          0,
+          2,
+          -15
+        ],
+        "scale": [
+          30,
+          4,
+          0.3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_front",
+      "name": "Front wall",
+      "transform": {
+        "position": [
+          0,
+          2,
+          15
+        ],
+        "scale": [
+          30,
+          4,
+          0.3
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_left",
+      "name": "Left wall",
+      "transform": {
+        "position": [
+          -15,
+          2,
+          0
+        ],
+        "scale": [
+          0.3,
+          4,
+          30
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall_right",
+      "name": "Right wall",
+      "transform": {
+        "position": [
+          15,
+          2,
+          0
+        ],
+        "scale": [
+          0.3,
+          4,
+          30
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#c9b89a"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "crate_a",
+      "name": "Crate",
+      "transform": {
+        "position": [
+          -3,
+          0.5,
+          -2
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#b38b5d"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "crate_b",
+      "name": "Crate 2",
+      "transform": {
+        "position": [
+          2.5,
+          0.75,
+          -4
+        ],
+        "scale": [
+          1.5,
+          1.5,
+          1.5
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#9a7448"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "hero",
+      "name": "Hero",
+      "tags": [
+        "player"
+      ],
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          6
+        ]
+      },
+      "components": {
+        "collider": {
+          "shape": "capsule",
+          "radius": 0.3,
+          "height": 0.4
+        },
+        "rigidbody": {
+          "type": "kinematic",
+          "character": true
+        },
+        "script": {
+          "src": "first-person"
+        }
+      }
+    }
+  ]
+}

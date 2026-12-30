@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Script panel test page</title>
+  <link rel="stylesheet" href="../editor.css">
+  <style>
+    body { overflow: auto; }
+    #shell { max-width: 300px; }
+    @media (max-width: 520px) { #shell { max-width: none; } }
+    #shell > nav button, #outliner button { min-height: 44px; }
+  </style>
+</head>
+<body>
+  <!-- A stand-in for the editor shell, used only by script-panel.browser.mjs.
+       Like the real one, it rebuilds its object list after every change. -->
+  <div id="shell">
+    <nav><button id="undo" type="button">Undo</button> <button id="play" type="button">Play</button> <button id="stop" type="button">Stop</button></nav>
+    <ul id="outliner" class="outliner-list"></ul>
+    <div id="panel"></div>
+  </div>
+  <script type="module">
+    import { Scene, History } from '../../core/index.js';
+    import { mountPanel } from '../panels/script-panel.js';
+
+    const scene = new Scene();
+    const history = new History(scene);
+    history.execute({ type: 'entity.add', kind: 'cube', name: 'Alpha', id: 'a' });
+    history.execute({ type: 'entity.add', kind: 'cube', name: '<img src=x onerror=window.injected=1>', id: 'b' });
+    history.clear();
+
+    const listeners = new Map();
+    const emit = (name, data) => { for (const fn of listeners.get(name) ?? []) fn(data); };
+    const editor = {
+      scene,
+      history,
+      selectedId: null,
+      status: '',
+      execute: (commands) => history.execute(commands),
+      select(id) { this.selectedId = id; draw(); emit('select', id); },
+      on(name, fn) {
+        if (!listeners.has(name)) listeners.set(name, new Set());
+        listeners.get(name).add(fn);
+        return () => listeners.get(name).delete(fn);
+      },
+      setStatus(text) { this.status = text; },
+      // What the Breakpoints box reads; the harness keeps no stops, so the box stays empty.
+      breakpointsOf: () => ({ blocks: [], lines: [] }),
+      breakHit: () => null,
+      do: () => {},
+    };
+
+    function draw() {
+      const list = document.getElementById('outliner');
+      list.textContent = '';
+      for (const entity of scene.entities) {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = `pick-${entity.id}`;
+        button.textContent = entity.name;
+        button.addEventListener('click', () => editor.select(entity.id));
+        item.append(button);
+        list.append(item);
+      }
+      document.getElementById('undo').disabled = !history.canUndo;
+    }
+    history.subscribe(() => { draw(); emit('change'); });
+    draw();
+
+    const panel = mountPanel({ root: document.getElementById('panel'), editor });
+    const played = [];
+    document.getElementById('undo').addEventListener('click', () => history.undo());
+    document.getElementById('play').addEventListener('click', () => {
+      played.push(scene.scripts[scene.get(editor.selectedId)?.components.script?.src]?.source ?? null);
+      emit('play');
+    });
+    document.getElementById('stop').addEventListener('click', () => emit('stop'));
+    window.harness = { editor, scene, history, panel, emit, played };
+  </script>
+</body>
+</html>

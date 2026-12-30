@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "name": "Two rooms, one door",
+  "settings": {
+    "sky": {
+      "color": "#27304a"
+    },
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.5
+    },
+    "camera": {
+      "position": [
+        3,
+        1.6,
+        0
+      ],
+      "target": [
+        0,
+        1.6,
+        0
+      ],
+      "fov": 60
+    },
+    "audio": {
+      "rays": true
+    }
+  },
+  "assets": {
+    "audio": {
+      "hiss": {
+        "uri": "hiss.wav",
+        "name": "Hiss, one-second noise loop"
+      }
+    }
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform": {
+        "position": [
+          4,
+          8,
+          5
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "intensity": 1.2
+        }
+      }
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "scale": [
+          14,
+          0.2,
+          14
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#6b6f7a",
+          "acoustic": "stone"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "roof",
+      "name": "Roof",
+      "transform": {
+        "position": [
+          0,
+          3.1,
+          0
+        ],
+        "scale": [
+          14,
+          0.2,
+          14
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#55596a",
+          "acoustic": "stone"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall-west",
+      "name": "Far west wall",
+      "transform": {
+        "position": [
+          -7,
+          1.5,
+          0
+        ],
+        "scale": [
+          0.4,
+          3,
+          12.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#8a8fa3",
+          "acoustic": "stone"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall-east",
+      "name": "Far east wall",
+      "transform": {
+        "position": [
+          7,
+          1.5,
+          0
+        ],
+        "scale": [
+          0.4,
+          3,
+          12.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#8a8fa3",
+          "acoustic": "stone"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall-north",
+      "name": "North wall",
+      "transform": {
+        "position": [
+          0,
+          1.5,
+          -6
+        ],
+        "scale": [
+          14,
+          3,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#8a8fa3",
+          "acoustic": "stone"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "wall-south",
+      "name": "South wall",
+      "transform": {
+        "position": [
+          0,
+          1.5,
+          6
+        ],
+        "scale": [
+          14,
+          3,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#8a8fa3",
+          "acoustic": "stone"
+        },
+        "collider": {
+          "shape": "box"
+        }
+      }
+    },
+    {
+      "id": "divider",
+      "name": "Divider wall with a door",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      "components": {
+        "blockout": {
+          "width": 12,
+          "height": 3,
+          "depth": 0.4,
+          "holes": [
+            {
+              "x": 3,
+              "y": 0,
+              "width": 2,
+              "height": 2.1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "music-box",
+      "name": "Hiss standing in for a music box, room A",
+      "transform": {
+        "position": [
+          -3,
+          1,
+          -3
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube"
+        },
+        "material": {
+          "color": "#ef476f"
+        },
+        "audio": {
+          "sound": "hiss",
+          "loop": true,
+          "playOnStart": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "name": "Platform",
+  "settings": {
+    "sky": {
+      "color": "#9cc7e8"
+    },
+    "fog": {
+      "enabled": false,
+      "color": "#c9d6e8",
+      "near": 20,
+      "far": 120
+    },
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        0,
+        5.5,
+        10
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "fov": 55
+    }
+  },
+  "assets": {
+    "models": {},
+    "textures": {},
+    "audio": {}
+  },
+  "scripts": {
+    "shuttle": {
+      "name": "Shuttle",
+      "source": "class VisualScript extends Script {\n  waiting = [0];\n\n  onStart() {\n    if (this.waiting[0] < 1) this.go(0, this.steps1());\n  }\n\n  * steps1() {\n    for (let out1 = 1; out1 <= 60; out1++) {\n      for (let out2 = 1; out2 <= 40; out2++) {\n        yield 0.05;\n        this.entity.position.z += -0.125;\n      }\n      for (let out3 = 1; out3 <= 40; out3++) {\n        yield 0.05;\n        this.entity.position.z += 0.125;\n      }\n    }\n  }\n\n  go(id, steps) {\n    this.waiting[id] += 1;\n    this.resume(id, steps);\n  }\n\n  resume(id, steps) {\n    const { done, value } = steps.next();\n    if (done) this.waiting[id] -= 1;\n    else setTimeout(() => this.resume(id, steps), value * 1000);\n  }\n}",
+      "graph": {
+        "version": 1,
+        "comments": [
+          {
+            "id": "c1",
+            "text": "Goes 5 m away and back, for four minutes. Equal steps, so it never drifts.",
+            "at": [
+              -20,
+              -150
+            ],
+            "size": [
+              800,
+              150
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "start",
+            "type": "when.start",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "rounds",
+            "type": "flow.repeat",
+            "at": [
+              240,
+              0
+            ],
+            "set": {
+              "times": 60
+            }
+          },
+          {
+            "id": "right",
+            "type": "flow.repeat",
+            "at": [
+              480,
+              -120
+            ],
+            "set": {
+              "times": 40
+            }
+          },
+          {
+            "id": "right-wait",
+            "type": "flow.wait",
+            "at": [
+              720,
+              -120
+            ],
+            "set": {
+              "seconds": 0.05
+            }
+          },
+          {
+            "id": "right-move",
+            "type": "do.move",
+            "at": [
+              960,
+              -120
+            ],
+            "set": {
+              "by": [
+                0,
+                0,
+                -0.125
+              ]
+            }
+          },
+          {
+            "id": "left",
+            "type": "flow.repeat",
+            "at": [
+              480,
+              140
+            ],
+            "set": {
+              "times": 40
+            }
+          },
+          {
+            "id": "left-wait",
+            "type": "flow.wait",
+            "at": [
+              720,
+              140
+            ],
+            "set": {
+              "seconds": 0.05
+            }
+          },
+          {
+            "id": "left-move",
+            "type": "do.move",
+            "at": [
+              960,
+              140
+            ],
+            "set": {
+              "by": [
+                0,
+                0,
+                0.125
+              ]
+            }
+          }
+        ],
+        "wires": [
+          [
+            "start.next",
+            "rounds.run"
+          ],
+          [
+            "rounds.each",
+            "right.run"
+          ],
+          [
+            "right.each",
+            "right-wait.run"
+          ],
+          [
+            "right-wait.next",
+            "right-move.run"
+          ],
+          [
+            "right.after",
+            "left.run"
+          ],
+          [
+            "left.each",
+            "left-wait.run"
+          ],
+          [
+            "left-wait.next",
+            "left-move.run"
+          ]
+        ]
+      }
+    }
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "name": "Floor",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          14,
+          0.2,
+          14
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#78a86a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          4,
+          8,
+          5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "color": "#fff6e8",
+          "intensity": 1.4,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "id": "platform",
+      "name": "Platform",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          1.2,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          3,
+          0.4,
+          2
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#c98a4b",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "shuttle",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": "pillar-left",
+      "name": "Left pillar",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.6,
+          1.2,
+          0.6
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#8a7157",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "pillar-right",
+      "name": "Right pillar",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          -3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.6,
+          1.2,
+          0.6
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#8a7157",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    }
+  ]
+}

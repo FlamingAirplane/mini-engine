@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "presets": [
+    {
+      "id": "jump",
+      "name": "Jump",
+      "uri": "jump.wav",
+      "seconds": 0.22,
+      "credit": "Made for Mini Engine by examples/make-sounds.mjs, CC0 1.0"
+    },
+    {
+      "id": "coin",
+      "name": "Coin",
+      "uri": "coin.wav",
+      "seconds": 0.35,
+      "credit": "Made for Mini Engine by examples/make-sounds.mjs, CC0 1.0"
+    },
+    {
+      "id": "hit",
+      "name": "Hit",
+      "uri": "hit.wav",
+      "seconds": 0.18,
+      "credit": "Made for Mini Engine by examples/make-sounds.mjs, CC0 1.0"
+    },
+    {
+      "id": "click",
+      "name": "Click",
+      "uri": "click.wav",
+      "seconds": 0.06,
+      "credit": "Made for Mini Engine by examples/make-sounds.mjs, CC0 1.0"
+    }
+  ]
+}

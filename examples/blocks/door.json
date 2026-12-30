@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "name": "Door",
+  "settings": {
+    "sky": {
+      "color": "#9cc7e8"
+    },
+    "fog": {
+      "enabled": false,
+      "color": "#c9d6e8",
+      "near": 20,
+      "far": 120
+    },
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "ambient": {
+      "color": "#ffffff",
+      "intensity": 0.6
+    },
+    "camera": {
+      "position": [
+        4.2,
+        3,
+        5.2
+      ],
+      "target": [
+        0,
+        1.1,
+        0
+      ],
+      "fov": 50
+    }
+  },
+  "assets": {
+    "models": {},
+    "textures": {},
+    "audio": {}
+  },
+  "scripts": {
+    "swing": {
+      "name": "Swing",
+      "source": "class VisualScript extends Script {\n  kept1 = false;\n  waiting = [0];\n\n  onClick(hit) {\n    if (this.waiting[0] < 1) this.go(0, this.steps1());\n  }\n\n  * steps1() {\n    this.kept1 = !this.kept1;\n    if (this.kept1) {\n      for (let out2 = 1; out2 <= 20; out2++) {\n        yield 0.05;\n        const v1 = game.find(\"Hinge\");\n        if (v1 === null) throw new Error(\"Find object found nothing called \\\"Hinge\\\".\");\n        v1.rotation.y += 4.5;\n      }\n    } else {\n      for (let out3 = 1; out3 <= 20; out3++) {\n        yield 0.05;\n        const v2 = game.find(\"Hinge\");\n        if (v2 === null) throw new Error(\"Find object found nothing called \\\"Hinge\\\".\");\n        v2.rotation.y += -4.5;\n      }\n    }\n  }\n\n  go(id, steps) {\n    this.waiting[id] += 1;\n    this.resume(id, steps);\n  }\n\n  resume(id, steps) {\n    const { done, value } = steps.next();\n    if (done) this.waiting[id] -= 1;\n    else setTimeout(() => this.resume(id, steps), value * 1000);\n  }\n}",
+      "graph": {
+        "version": 1,
+        "comments": [
+          {
+            "id": "c1",
+            "text": "Click the door: it swings open, and back on the next click.",
+            "at": [
+              -20,
+              -120
+            ],
+            "size": [
+              700,
+              120
+            ]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "click",
+            "type": "when.click",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "flip",
+            "type": "flow.toggle",
+            "at": [
+              240,
+              0
+            ]
+          },
+          {
+            "id": "open",
+            "type": "flow.repeat",
+            "at": [
+              480,
+              -120
+            ],
+            "set": {
+              "times": 20
+            }
+          },
+          {
+            "id": "open-wait",
+            "type": "flow.wait",
+            "at": [
+              720,
+              -120
+            ],
+            "set": {
+              "seconds": 0.05
+            }
+          },
+          {
+            "id": "open-turn",
+            "type": "do.turn",
+            "at": [
+              960,
+              -120
+            ],
+            "set": {
+              "degrees": [
+                0,
+                4.5,
+                0
+              ]
+            }
+          },
+          {
+            "id": "close",
+            "type": "flow.repeat",
+            "at": [
+              480,
+              120
+            ],
+            "set": {
+              "times": 20
+            }
+          },
+          {
+            "id": "close-wait",
+            "type": "flow.wait",
+            "at": [
+              720,
+              120
+            ],
+            "set": {
+              "seconds": 0.05
+            }
+          },
+          {
+            "id": "close-turn",
+            "type": "do.turn",
+            "at": [
+              960,
+              120
+            ],
+            "set": {
+              "degrees": [
+                0,
+                -4.5,
+                0
+              ]
+            }
+          },
+          {
+            "id": "hinge",
+            "type": "value.find",
+            "at": [
+              720,
+              -260
+            ],
+            "set": {
+              "name": "Hinge"
+            }
+          }
+        ],
+        "wires": [
+          [
+            "click.next",
+            "flip.run"
+          ],
+          [
+            "flip.first",
+            "open.run"
+          ],
+          [
+            "open.each",
+            "open-wait.run"
+          ],
+          [
+            "open-wait.next",
+            "open-turn.run"
+          ],
+          [
+            "flip.second",
+            "close.run"
+          ],
+          [
+            "close.each",
+            "close-wait.run"
+          ],
+          [
+            "close-wait.next",
+            "close-turn.run"
+          ],
+          [
+            "hinge.value",
+            "open-turn.target"
+          ],
+          [
+            "hinge.value",
+            "close-turn.target"
+          ]
+        ]
+      }
+    }
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "name": "Floor",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          -0.1,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          10,
+          0.2,
+          10
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#78a86a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          4,
+          8,
+          5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "light": {
+          "type": "directional",
+          "color": "#fff6e8",
+          "intensity": 1.4,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "id": "wall-left",
+      "name": "Left wall",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          -2.6,
+          1.25,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          3.4,
+          2.5,
+          0.2
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#d9c7a7",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "wall-right",
+      "name": "Right wall",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          2.6,
+          1.25,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          3.4,
+          2.5,
+          0.2
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#d9c7a7",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "lintel",
+      "name": "Lintel",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          2.6,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          8.6,
+          0.2,
+          0.2
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#cbb691",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        }
+      }
+    },
+    {
+      "id": "hinge",
+      "name": "Hinge",
+      "tags": [],
+      "parent": null,
+      "transform": {
+        "position": [
+          -0.9,
+          1,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {}
+    },
+    {
+      "id": "door",
+      "name": "Door",
+      "tags": [],
+      "parent": "hinge",
+      "transform": {
+        "position": [
+          0.9,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.8,
+          2,
+          0.12
+        ]
+      },
+      "components": {
+        "mesh": {
+          "primitive": "cube",
+          "castShadow": true,
+          "receiveShadow": true
+        },
+        "material": {
+          "color": "#b5794a",
+          "roughness": 0.7,
+          "metalness": 0,
+          "texture": null,
+          "opacity": 1,
+          "emissive": "#000000"
+        },
+        "script": {
+          "src": "swing",
+          "enabled": true
+        }
+      }
+    }
+  ]
+}
