@@ -17,7 +17,7 @@
     divider: $('divider'), split: $('split'),
     size: $('size'), sizeOut: $('size-out'), variety: $('variety'), varietyOut: $('variety-out'),
     linedark: $('linedark'), linedarkOut: $('linedark-out'),
-    minshape: $('minshape'), minshapeOut: $('minshape-out'), raised: $('raised'), reset: $('reset'),
+    minshape: $('minshape'), minshapeOut: $('minshape-out'), raised: $('raised'), fillshapes: $('fillshapes'), reset: $('reset'),
     dlPic: $('dl-pic'), makeVid: $('make-vid'), stopVid: $('stop-vid'), prog: $('prog'),
     progText: $('prog-text'), videoOut: $('video-out'), dlVid: $('dl-vid'), vidFormat: $('vid-format')
   };
@@ -54,6 +54,7 @@
       minShape: Number(els.minshape.value),
       style: style ? style.value : 'calm',
       raised: els.raised.checked,
+      fillShapes: els.fillshapes.checked,
       lineDarkness: Number(els.linedark.value)
     };
   }
@@ -573,10 +574,12 @@
     [els.size, els.variety, els.linedark, els.minshape].forEach(function (input) { input.addEventListener('input', changed); });
     document.querySelectorAll('input[name="gaps"], input[name="style"]').forEach(function (r) { r.addEventListener('change', changed); });
     els.raised.addEventListener('change', changed);
+    els.fillshapes.addEventListener('change', changed);
     els.reset.addEventListener('click', function () {
       setLook('follow');
       els.raised.checked = true;
       raisedByLook.follow = true;
+      els.fillshapes.checked = false;
       showPreset('standard');
     });
     els.split.addEventListener('input', applySplit);

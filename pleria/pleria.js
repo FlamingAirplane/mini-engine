@@ -43,7 +43,11 @@
       style: opts.style === 'lively' ? 'lively' : 'calm',
       // Follow shapes is raised by default (as before). Square tiles stay flat unless asked, so old calls give the same output.
       raised: opts.raised === undefined ? look === 'follow' : opts.raised !== false,
-      lineDarkness: clamp(num(opts.lineDarkness, 0.35), 0, 1)
+      lineDarkness: clamp(num(opts.lineDarkness, 0.35), 0, 1),
+      // Follow shapes only, off by default: leftover spaces are cut into irregular pieces (see placeGapPieces).
+      fillShapes: opts.fillShapes === true,
+      // Optional object that receives counts (coverage, overlaps, slivers) for tests and checks. Does not change the picture.
+      report: opts.report && typeof opts.report === 'object' ? opts.report : null
     };
   }
 
@@ -138,6 +142,7 @@
   // 5) per-pixel output: piece colour with grout and raised lighting, edges as lines.
   function renderFollow(src, W, H, o, out) {
     var n = W * H, x, y, i, q;
+    var overlapCount = 0, gapPieceCount = 0, gapSmallCount = 0, gapMinArea = Infinity, gapD = null, gapStrip = null;
 
     // 1) Edges from colour steps, one pixel wide. The picture border is NOT an edge: treating it
     // as one drew nested rings of rows around the frame.
@@ -249,7 +254,7 @@
         var dx2 = px - x0, dy2 = py - y0;
         var u2 = dx2 * ca + dy2 * sa, v2 = -dx2 * sa + dy2 * ca;
         if (u2 < -hw || u2 > hw || v2 < -hh || v2 > hh) continue;
-        var j3 = py * W + px; used[j3] = 1; pid[j3] = pieceId;
+        var j3 = py * W + px; if (used[j3]) overlapCount++; used[j3] = 1; pid[j3] = pieceId;
       }
       // Piece-to-piece change: brightness about +/-12% and a small tint change at variety 0.5.
       var hB = hash12(x0 * 0.73, y0 * 1.31), hR = hash12(x0 * 1.7 + 3.1, y0 * 0.9 + 1.3), hBl = hash12(x0 * 0.41 + 5.5, y0 * 1.9 + 0.2);
@@ -258,6 +263,236 @@
       pieces.push({ x: x0, y: y0, a: a, w: w, h: h, ca: ca, sa: sa,
         r: sumr / pc * bright * tintR, g: sumg / pc * bright, b: sumb / pc * bright * tintB });
       return true;
+    }
+
+    // Any shape to fill gaps (option, Follow shapes only). Leftover pixels that no rectangle covers
+    // are cut into irregular pieces: seeds on a jittered grid, each piece grown over leftover pixels
+    // only (so no piece crosses an edge or a rectangle), and small cells merged into the neighbour
+    // they share the longest border with. Each piece gets thin grout at its own border and the same
+    // raised lighting as the rectangles.
+    // Morphological closing of a 0/1 mask with a square of radius r (dilate, then erode).
+    function closeMask(m, r) {
+      function pass(a, isMax) {
+        var o2 = new Uint8Array(n), xx7, yy7, k7, v;
+        for (yy7 = 0; yy7 < H; yy7++) for (xx7 = 0; xx7 < W; xx7++) {
+          v = isMax ? 0 : 1;
+          for (k7 = -r; k7 <= r; k7++) {
+            var xs = xx7 + k7; if (xs < 0 || xs >= W) { if (!isMax) { v = 0; } continue; }
+            var sv = a[yy7 * W + xs];
+            if (isMax) { if (sv) { v = 1; break; } } else if (!sv) { v = 0; break; }
+          }
+          o2[yy7 * W + xx7] = v;
+        }
+        var o3 = new Uint8Array(n);
+        for (yy7 = 0; yy7 < H; yy7++) for (xx7 = 0; xx7 < W; xx7++) {
+          v = isMax ? 0 : 1;
+          for (k7 = -r; k7 <= r; k7++) {
+            var ys = yy7 + k7; if (ys < 0 || ys >= H) { if (!isMax) { v = 0; } continue; }
+            var sv2 = o2[ys * W + xx7];
+            if (isMax) { if (sv2) { v = 1; break; } } else if (!sv2) { v = 0; break; }
+          }
+          o3[yy7 * W + xx7] = v;
+        }
+        return o3;
+      }
+      var src0 = new Uint8Array(n); for (var q0 = 0; q0 < n; q0++) src0[q0] = m[q0] ? 1 : 0;
+      return pass(pass(src0, true), false);
+    }
+    function placeGapPieces() {
+      var S = Math.max(5, Math.round(classH[1] * 1.6));  // seed spacing, px
+      var minArea = 0.35 * S * S;                        // smaller cells are merged, never left as slivers
+      var k, i, j, q, t;
+      var queue = new Int32Array(n);
+      // 1) connected areas of leftover pixels
+      // Edge lines with small gaps closed (dilate, then erode, radius 2), for the fill step only. A gap in the
+      // outline would let a piece cross the rim; closing it keeps every piece inside its shape. The drawn outline is unchanged.
+      var cedge = closeMask(edge, 2);
+      // Sharp colour jumps (a rim, even where the outline is missing) also stop a piece: a pixel next to a
+      // neighbour that differs by JUMP_T or more is blocked, so no piece takes colour across the jump.
+      var JUMP_T = 50, jumpPx = new Uint8Array(n);
+      for (i = 0; i < n; i++) {
+        var jx = i % W, jq = i * 4;
+        var nbj = [jx > 0 ? i - 1 : -1, jx < W - 1 ? i + 1 : -1, i - W, i + W];
+        for (t = 0; t < 4; t++) { j = nbj[t]; if (j < 0 || j >= n) continue; var jr = src[jq] - src[j * 4], jg = src[jq + 1] - src[j * 4 + 1], jb = src[jq + 2] - src[j * 4 + 2]; if (jr * jr + jg * jg + jb * jb >= JUMP_T * JUMP_T) { jumpPx[i] = 1; break; } }
+      }
+      var blk = new Uint8Array(n);   // closed edge lines, colour jumps and the pixel next to them: never part of a gap piece
+      for (i = 0; i < n; i++) if (jumpPx[i]) blk[i] = 1;
+      for (i = 0; i < n; i++) if (cedge[i]) { var bx = i % W, by = (i - bx) / W; for (var ddy = -1; ddy <= 1; ddy++) for (var ddx = -1; ddx <= 1; ddx++) { var nx5 = bx + ddx, ny5 = by + ddy; if (nx5 >= 0 && ny5 >= 0 && nx5 < W && ny5 < H) blk[ny5 * W + nx5] = 1; } }
+      var comp = new Int32Array(n).fill(-1), compArea = [], compFirst = [];
+      for (var s0 = 0; s0 < n; s0++) {
+        if (comp[s0] >= 0 || blk[s0] || pid[s0] >= 0) continue;
+        var cid = compArea.length, qh = 0, qt = 0, cnt = 0;
+        comp[s0] = cid; queue[qt++] = s0;
+        while (qh < qt) {
+          var cu = queue[qh++]; cnt++;
+          var cux = cu % W, nb4 = [cux > 0 ? cu - 1 : -1, cux < W - 1 ? cu + 1 : -1, cu - W, cu + W];
+          for (t = 0; t < 4; t++) {
+            j = nb4[t];
+            if (j >= 0 && j < n && comp[j] < 0 && !blk[j] && pid[j] < 0) { comp[j] = cid; queue[qt++] = j; }
+          }
+        }
+        compArea.push(cnt); compFirst.push(s0);
+      }
+      // 2) seeds: one per grid cell (jittered, nearest leftover pixel), plus one for any big area without one
+      var sx = [], sy = [], compSeeded = new Uint8Array(compArea.length), h2 = Math.ceil(S / 2);
+      var GWc = Math.ceil(W / S) + 1, GHc = Math.ceil(H / S) + 1, seedAt = new Int32Array(GWc * GHc).fill(-1);
+      for (var gy = Math.floor(S / 2); gy < H; gy += S) for (var gx = Math.floor(S / 2); gx < W; gx += S) {
+        var cx = Math.round(gx + (hash12(gx * 0.61, gy * 0.37) - 0.5) * S * 0.6);
+        var cy = Math.round(gy + (hash12(gy * 0.83 + 1.7, gx * 0.29 + 0.4) - 0.5) * S * 0.6);
+        var best = -1, bestD = Infinity;
+        for (var yy = Math.max(0, cy - h2); yy <= Math.min(H - 1, cy + h2); yy++) for (var xx = Math.max(0, cx - h2); xx <= Math.min(W - 1, cx + h2); xx++) {
+          var jj = yy * W + xx;
+          if (comp[jj] < 0) continue;
+          var dd2 = (xx - cx) * (xx - cx) + (yy - cy) * (yy - cy);
+          if (dd2 < bestD) { bestD = dd2; best = jj; }
+        }
+        if (best >= 0 && compArea[comp[best]] >= minArea) {
+          seedAt[Math.floor(gy / S) * GWc + Math.floor(gx / S)] = sx.length;
+          sx.push(best % W); sy.push(Math.floor(best / W)); compSeeded[comp[best]] = 1;
+        }
+      }
+      for (k = 0; k < compArea.length; k++) if (!compSeeded[k] && compArea[k] >= minArea) {
+        sx.push(compFirst[k] % W); sy.push(Math.floor(compFirst[k] / W));
+      }
+      var K = sx.length;
+      if (K === 0) return;
+      // 3) each leftover pixel joins its nearest seed in the same area. Borders between seeds are straight
+      //    lines (Voronoi), so cut edges read as straight cuts. Seeds are searched in the 3x3 grid cells around.
+      var lab = new Int32Array(n).fill(-1), qh2 = 0, qt2 = 0;
+      for (k = 0; k < K; k++) { var sp0 = sy[k] * W + sx[k]; if (lab[sp0] < 0 && comp[sp0] >= 0) lab[sp0] = k; }
+      for (i = 0; i < n; i++) {
+        if (comp[i] < 0 || lab[i] >= 0) continue;
+        var px3 = i % W, py3 = (i - px3) / W, cix = Math.floor(px3 / S), ciy = Math.floor(py3 / S), bestK = -1, bestD2 = Infinity;
+        for (var dy4 = -1; dy4 <= 1; dy4++) for (var dx4 = -1; dx4 <= 1; dx4++) {
+          var gx4 = cix + dx4, gy4 = ciy + dy4;
+          if (gx4 < 0 || gy4 < 0 || gx4 >= GWc || gy4 >= GHc) continue;
+          var kc = seedAt[gy4 * GWc + gx4];
+          if (kc < 0 || comp[sy[kc] * W + sx[kc]] !== comp[i]) continue;
+          var ddx = px3 - sx[kc], ddy = py3 - sy[kc], dd4 = ddx * ddx + ddy * ddy;
+          if (dd4 < bestD2) { bestD2 = dd4; bestK = kc; }
+        }
+        lab[i] = bestK;
+      }
+      // anything still unlabelled (no seed nearby) takes the label of the nearest labelled neighbour
+      for (i = 0; i < n; i++) if (lab[i] >= 0) queue[qt2++] = i;
+      while (qh2 < qt2) {
+        var cu2 = queue[qh2++], cx2 = cu2 % W, nb5 = [cx2 > 0 ? cu2 - 1 : -1, cx2 < W - 1 ? cu2 + 1 : -1, cu2 - W, cu2 + W];
+        for (t = 0; t < 4; t++) {
+          j = nb5[t];
+          if (j >= 0 && j < n && lab[j] < 0 && comp[j] >= 0) { lab[j] = lab[cu2]; queue[qt2++] = j; }
+        }
+      }
+      // 4) merge small cells into the neighbour with the longest shared border
+      var cellArea = new Int32Array(K);
+      for (i = 0; i < n; i++) if (lab[i] >= 0) cellArea[lab[i]]++;
+      var border = new Map();
+      for (i = 0; i < n; i++) {
+        var a = lab[i];
+        if (a < 0) continue;
+        var xi = i % W;
+        for (var side = 0; side < 2; side++) {
+          j = side === 0 ? (xi < W - 1 ? i + 1 : -1) : i + W;
+          if (j < 0 || j >= n) continue;
+          var b = lab[j];
+          if (b >= 0 && b !== a) { var key = a < b ? a * K + b : b * K + a; border.set(key, (border.get(key) || 0) + 1); }
+        }
+      }
+      var par = new Int32Array(K), area = new Int32Array(K);
+      for (k = 0; k < K; k++) { par[k] = k; area[k] = cellArea[k]; }
+      var find = function (c) { while (par[c] !== c) { par[c] = par[par[c]]; c = par[c]; } return c; };
+      var pairs = [];
+      border.forEach(function (cnt2, key2) { var a2 = Math.floor(key2 / K); pairs.push([a2, key2 - a2 * K, cnt2]); });
+      // Each pass: every small area joins the neighbour it shares the longest border with. Neighbours are
+      // recomputed between passes, so two small areas that pick each other do not stay small.
+      for (var pass = 0; pass < 20; pass++) {
+        var rootBorder = new Map(), bestR = new Int32Array(K).fill(-1), bestRLen = new Int32Array(K), changed = false;
+        for (var pi = 0; pi < pairs.length; pi++) {
+          var ra = find(pairs[pi][0]), rb2 = find(pairs[pi][1]);
+          if (ra === rb2) continue;
+          var rk = ra < rb2 ? ra * K + rb2 : rb2 * K + ra;
+          rootBorder.set(rk, (rootBorder.get(rk) || 0) + pairs[pi][2]);
+        }
+        rootBorder.forEach(function (cnt3, key3) {
+          var a3 = Math.floor(key3 / K), b3 = key3 - a3 * K;
+          if (cnt3 > bestRLen[a3]) { bestRLen[a3] = cnt3; bestR[a3] = b3; }
+          if (cnt3 > bestRLen[b3]) { bestRLen[b3] = cnt3; bestR[b3] = a3; }
+        });
+        for (k = 0; k < K; k++) {
+          if (find(k) !== k || area[k] >= minArea || bestR[k] < 0) continue;
+          var r1 = find(bestR[k]);
+          if (r1 === k) continue;
+          par[k] = r1; area[r1] += area[k]; changed = true;
+        }
+        if (!changed) break;
+      }
+      var rootOf = new Int32Array(K);
+      for (k = 0; k < K; k++) rootOf[k] = find(k);
+      // 5) one piece per final cell, with colour and brightness variation as for rectangles
+      var sumR = new Float64Array(K), sumG = new Float64Array(K), sumB = new Float64Array(K), cntP = new Int32Array(K);
+      for (i = 0; i < n; i++) if (lab[i] >= 0) {
+        var rt = rootOf[lab[i]]; q = i * 4;
+        sumR[rt] += src[q]; sumG[rt] += src[q + 1]; sumB[rt] += src[q + 2]; cntP[rt]++;
+      }
+      var gwGap = Math.max(1, minH * 0.12 * (0.5 + o.lineDarkness));   // grout width, as for rectangles (see Output)
+      var pieceOf = new Int32Array(K).fill(-1);
+      for (k = 0; k < K; k++) {
+        if (rootOf[k] !== k || cntP[k] === 0) continue;
+        var hB = hash12(sx[k] * 0.73, sy[k] * 1.31), hR = hash12(sx[k] * 1.7 + 3.1, sy[k] * 0.9 + 1.3), hBl = hash12(sx[k] * 0.41 + 5.5, sy[k] * 1.9 + 0.2);
+        var bright = 1 + (hB - 0.5) * 0.5 * o.variety;
+        var tintR = 1 + (hR - 0.5) * 0.14 * o.variety, tintB = 1 + (hBl - 0.5) * 0.14 * o.variety;
+        pieceOf[k] = pieces.length;
+        pieces.push({ gap: true, x: sx[k], y: sy[k], ca: 1, sa: 0, w: 0, h: 0, gw: Math.max(1, Math.min(gwGap, 0.2 * Math.sqrt(cntP[k]))),
+          r: sumR[k] / cntP[k] * bright * tintR, g: sumG[k] / cntP[k] * bright, b: sumB[k] / cntP[k] * bright * tintB });
+        gapPieceCount++;
+        if (cntP[k] < gapMinArea) gapMinArea = cntP[k];
+        if (cntP[k] < minArea) gapSmallCount++;
+      }
+      for (i = 0; i < n; i++) if (lab[i] >= 0) {
+        if (pid[i] >= 0) overlapCount++;
+        pid[i] = pieceOf[rootOf[lab[i]]];
+      }
+      // Thin leftover strips (too small for a piece, or in the one-pixel band beside an edge line) are drawn as grout.
+      gapStrip = new Uint8Array(n);
+      for (i = 0; i < n; i++) if (!edge[i] && pid[i] < 0 && (blk[i] || comp[i] < 0 || compArea[comp[i]] < minArea)) gapStrip[i] = 1;
+      // 6) distance to the piece border inside each gap piece (chamfer: steps of 1 and sqrt 2).
+      //    Border pixels (next to another piece or the picture edge) are 0; grout and bevel are read from it.
+      gapD = new Float32Array(n).fill(1e9);
+      var SQ2 = Math.SQRT2;
+      for (i = 0; i < n; i++) {
+        var p3 = pid[i];
+        if (p3 < 0 || !pieces[p3].gap) continue;
+        var x3 = i % W, y3 = (i - x3) / W;
+        if (x3 === 0 || y3 === 0 || x3 === W - 1 || y3 === H - 1 || pid[i - 1] !== p3 || pid[i + 1] !== p3 || pid[i - W] !== p3 || pid[i + W] !== p3) gapD[i] = 0;
+      }
+      var fwd = [[-1, 0, 1], [0, -1, 1], [-1, -1, SQ2], [1, -1, SQ2]], bwd = [[1, 0, 1], [0, 1, 1], [1, 1, SQ2], [-1, 1, SQ2]];
+      var yy6, xx6, pass6, nbs6;
+      for (pass6 = 0; pass6 < 2; pass6++) {
+        nbs6 = pass6 === 0 ? fwd : bwd;
+        for (var yk = 0; yk < H; yk++) {
+          yy6 = pass6 === 0 ? yk : H - 1 - yk;
+          for (var xk = 0; xk < W; xk++) {
+            xx6 = pass6 === 0 ? xk : W - 1 - xk;
+            var ci6 = yy6 * W + xx6, pc6 = pid[ci6];
+            if (pc6 < 0 || !pieces[pc6].gap) continue;
+            var best6 = gapD[ci6];
+            for (var m6 = 0; m6 < 4; m6++) {
+              var nx6 = xx6 + nbs6[m6][0], ny6 = yy6 + nbs6[m6][1];
+              if (nx6 < 0 || ny6 < 0 || nx6 >= W || ny6 >= H) continue;
+              var nj6 = ny6 * W + nx6;
+              if (pid[nj6] !== pc6) continue;
+              var cand6 = gapD[nj6] + nbs6[m6][2];
+              if (cand6 < best6) best6 = cand6;
+            }
+            gapD[ci6] = best6;
+          }
+        }
+      }
+    }
+    // Grout distance of a pixel in the same gap piece (0 outside it), for the lighting slope.
+    function gapVal(xx, yy, p) {
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) return 0;
+      var jv = yy * W + xx;
+      return pid[jv] === p ? gapD[jv] : 0;
     }
 
     // Row passes: full-size pieces first, then smaller ones to pack the gaps between them.
@@ -314,6 +549,20 @@
     placeRows(0.5);
     placeGrid(1);
     placeGrid(0.5);
+    if (o.fillShapes) placeGapPieces();
+    if (o.report) {
+      var nonEdge = 0, uncovered = 0, strips = 0;
+      for (i = 0; i < n; i++) if (!edge[i]) { nonEdge++; if (pid[i] < 0) { if (gapStrip && gapStrip[i]) strips++; else uncovered++; } }
+      o.report.stripPixels = strips;
+      o.report.rectPieces = pieces.length - gapPieceCount;
+      o.report.gapPieces = gapPieceCount;
+      o.report.smallGapPieces = gapSmallCount;
+      o.report.minGapArea = gapPieceCount ? gapMinArea : 0;
+      o.report.overlaps = overlapCount;
+      o.report.nonEdgePixels = nonEdge;
+      o.report.uncoveredPixels = uncovered;
+      o.report.uncoveredShare = nonEdge ? uncovered / nonEdge : 0;
+    }
 
     // Pixels no piece covers (thin slivers): take the colour of the nearest piece, so no dark holes.
     // The fill spreads inside one region only, never across an edge.
@@ -348,13 +597,39 @@
           else { var kk1 = o.gaps === 'dark' ? 1 : kLine; out[q] = Math.round(src[q] * (1 - kk1) + DARK[0] * kk1); out[q + 1] = Math.round(src[q + 1] * (1 - kk1) + DARK[1] * kk1); out[q + 2] = Math.round(src[q + 2] * (1 - kk1) + DARK[2] * kk1); }
         } else {
           // Leftover pixels no piece covers are filled with grout (60% of nearest piece colour).
-          if (known[i]) { out[q] = Math.round(colOf[i * 3] * 0.6); out[q + 1] = Math.round(colOf[i * 3 + 1] * 0.6); out[q + 2] = Math.round(colOf[i * 3 + 2] * 0.6); }
+          if (gapStrip && gapStrip[i]) { out[q] = Math.round(src[q] * 0.6); out[q + 1] = Math.round(src[q + 1] * 0.6); out[q + 2] = Math.round(src[q + 2] * 0.6); }
+          else if (known[i]) { out[q] = Math.round(colOf[i * 3] * 0.6); out[q + 1] = Math.round(colOf[i * 3 + 1] * 0.6); out[q + 2] = Math.round(colOf[i * 3 + 2] * 0.6); }
           else { out[q] = src[q]; out[q + 1] = src[q + 1]; out[q + 2] = src[q + 2]; }
         }
         out[q + 3] = 255;
         continue;
       }
       var P = pieces[pc2];
+      if (P.gap) {
+        // Gap piece: grout within gw of its border, then the same raised bevel as rectangles, with a
+        // smooth slope from the distance field (its gradient is the bevel normal).
+        var dg = gapD[i];
+        if (dg < P.gw) {
+          if (o.gaps === 'sharp') { out[q] = src[q]; out[q + 1] = src[q + 1]; out[q + 2] = src[q + 2]; }
+          else if (o.gaps === 'dark') { out[q] = DARK[0]; out[q + 1] = DARK[1]; out[q + 2] = DARK[2]; }
+          else { out[q] = Math.round(P.r * 0.6); out[q + 1] = Math.round(P.g * 0.6); out[q + 2] = Math.round(P.b * 0.6); }
+        } else {
+          var gShade = 1;
+          if (o.raised) {
+            var ggx = (gapVal(x + 1, y, pc2) - gapVal(x - 1, y, pc2)) / 2, ggy = (gapVal(x, y + 1, pc2) - gapVal(x, y - 1, pc2)) / 2;
+            var ggl = Math.sqrt(ggx * ggx + ggy * ggy);
+            if (ggl > 1e-6) {
+              var tg = clamp((dg - P.gw) / bw, 0, 1), gslope = (1 - tg) * 0.6;
+              gShade = 1 + 0.32 * ((-ggx / ggl) * Lx + (-ggy / ggl) * Ly) * gslope;   // outward normal of the bevel
+            }
+          }
+          out[q] = clamp(Math.round(P.r * gShade), 0, 255);
+          out[q + 1] = clamp(Math.round(P.g * gShade), 0, 255);
+          out[q + 2] = clamp(Math.round(P.b * gShade), 0, 255);
+        }
+        out[q + 3] = 255;
+        continue;
+      }
       var dxp = x - P.x, dyp = y - P.y;
       var uu = dxp * P.ca + dyp * P.sa, vv = -dxp * P.sa + dyp * P.ca;
       var ew = P.w / 2 - Math.abs(uu), eh = P.h / 2 - Math.abs(vv);
