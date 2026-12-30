@@ -33,17 +33,25 @@
 
   function normOpts(opts) {
     opts = opts || {};
+    var look = opts.look === 'square' ? 'square' : 'follow';
     return {
-      look: opts.look === 'square' ? 'square' : 'follow',
+      look: look,
       size: clamp(num(opts.size, 6), 2, 32),
       gaps: opts.gaps === 'dark' || opts.gaps === 'sharp' ? opts.gaps : 'flat',
       variety: clamp(num(opts.variety, 0.5), 0, 2),
       minShape: clamp(num(opts.minShape, 0), 0, 1),
       style: opts.style === 'lively' ? 'lively' : 'calm',
-      raised: opts.raised !== false,
+      // Follow shapes is raised by default (as before). Square tiles stay flat unless asked, so old calls give the same output.
+      raised: opts.raised === undefined ? look === 'follow' : opts.raised !== false,
       lineDarkness: clamp(num(opts.lineDarkness, 0.35), 0, 1)
     };
   }
+
+  // Light from the top left, same direction as the Follow look.
+  var LIGHT = (function () {
+    var x = -0.45, y = -0.55, z = 0.7, l = Math.sqrt(x * x + y * y + z * z);
+    return { x: x / l, y: y / l };
+  })();
 
   // ---------- square tiles (step 1) ----------
   function renderSquare(src, width, height, o, out) {
@@ -67,13 +75,23 @@
       var factor = clamp(hash12(ix, iy) * 0.75 + (maxL - minL) * o.variety, 0, 1);
       coverageOf[k] = clamp(o.minShape + (1 - o.minShape) * factor, 0, 1);
     }
+    // Raised tiles: bevel on the tile's own edges, lit from the top left (same rule as the Follow look).
+    var bevel = Math.max(1.5, cell * 0.47);  // bevel width in px: the same share of the piece as the Follow look (about 0.47 of a cell)
     for (var y = 0; y < height; y++) {
-      var fy = (y + 0.5) / cell, cy = Math.floor(fy), dy = Math.abs(fy - cy - 0.5);
+      var fy = (y + 0.5) / cell, cy = Math.floor(fy), uy = fy - cy - 0.5, dy = Math.abs(uy);
       for (var x = 0; x < width; x++) {
         var fx = (x + 0.5) / cell, cx = Math.floor(fx), kk = cy * cols + cx, c = coverageOf[kk];
-        var dd = Math.max(Math.abs(fx - cx - 0.5), dy), q = (y * width + x) * 4;
+        var ux = fx - cx - 0.5, dx = Math.abs(ux), dd = Math.max(dx, dy), q = (y * width + x) * 4;
         if (c > 0.02 && dd <= 0.5 * c) {
-          out[q] = Math.round(avgR[kk]); out[q + 1] = Math.round(avgG[kk]); out[q + 2] = Math.round(avgB[kk]);
+          var pr = avgR[kk], pg = avgG[kk], pb = avgB[kk];
+          if (o.raised) {
+            var distPx = (0.5 * c - dd) * cell, t = clamp(distPx / bevel, 0, 1), slope = (1 - t) * 0.6;
+            var nx = 0, ny = 0;
+            if (dx >= dy) nx = ux >= 0 ? 1 : -1; else ny = uy >= 0 ? 1 : -1;
+            var shade = 1 + 0.32 * (nx * LIGHT.x + ny * LIGHT.y) * slope;
+            pr *= shade; pg *= shade; pb *= shade;
+          }
+          out[q] = clamp(Math.round(pr), 0, 255); out[q + 1] = clamp(Math.round(pg), 0, 255); out[q + 2] = clamp(Math.round(pb), 0, 255);
         } else gap(out, src, q, o.gaps, avgR[kk], avgG[kk], avgB[kk], 0.72);
         out[q + 3] = 255;
       }

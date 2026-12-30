@@ -69,6 +69,17 @@
     document.querySelectorAll('.square-only').forEach(function (el) { el.hidden = follow; });
   }
 
+  // Each look keeps its own Raised choice: Follow shapes starts raised, Square tiles starts flat.
+  var raisedByLook = { follow: true, square: false };
+  function setLook(look) {
+    var current = document.querySelector('.chip[data-look].on');
+    var from = current ? current.getAttribute('data-look') : 'follow';
+    raisedByLook[from] = els.raised.checked;
+    markChips('data-look', look);
+    els.raised.checked = raisedByLook[look] !== false;
+    changed();
+  }
+
   function markChips(attr, value) {
     document.querySelectorAll('.chip[' + attr + ']').forEach(function (chip) {
       chip.classList.toggle('on', chip.getAttribute(attr) === value);
@@ -554,7 +565,7 @@
     });
     els.sample.addEventListener('click', loadSample);
     document.querySelectorAll('.chip[data-look]').forEach(function (chip) {
-      chip.addEventListener('click', function () { markChips('data-look', chip.getAttribute('data-look')); changed(); });
+      chip.addEventListener('click', function () { setLook(chip.getAttribute('data-look')); });
     });
     document.querySelectorAll('.chip[data-preset]').forEach(function (chip) {
       chip.addEventListener('click', function () { showPreset(chip.getAttribute('data-preset')); });
@@ -562,7 +573,12 @@
     [els.size, els.variety, els.linedark, els.minshape].forEach(function (input) { input.addEventListener('input', changed); });
     document.querySelectorAll('input[name="gaps"], input[name="style"]').forEach(function (r) { r.addEventListener('change', changed); });
     els.raised.addEventListener('change', changed);
-    els.reset.addEventListener('click', function () { markChips('data-look', 'follow'); showPreset('standard'); });
+    els.reset.addEventListener('click', function () {
+      setLook('follow');
+      els.raised.checked = true;
+      raisedByLook.follow = true;
+      showPreset('standard');
+    });
     els.split.addEventListener('input', applySplit);
     els.dlPic.addEventListener('click', downloadPicture);
     els.makeVid.addEventListener('click', makeVideo);
