@@ -28,9 +28,9 @@
   },
   "assets": {
     "audio": {
-      "hiss": {
-        "uri": "hiss.wav",
-        "name": "Hiss, one-second noise loop"
+      "brook": {
+        "uri": "brook.wav",
+        "name": "Brook, 8-second loop"
       }
     }
   },
@@ -164,7 +164,7 @@
     },
     {
       "id": "campfire-sound",
-      "name": "Hiss standing in for a campfire, to the east",
+      "name": "Brook to the east, in the open",
       "transform": {
         "position": [
           4,
@@ -185,7 +185,7 @@
           "color": "#ff9f1c"
         },
         "audio": {
-          "sound": "hiss",
+          "sound": "brook",
           "loop": true,
           "playOnStart": true
         }

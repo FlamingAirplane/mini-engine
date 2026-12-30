@@ -28,9 +28,9 @@
   },
   "assets": {
     "audio": {
-      "hiss": {
-        "uri": "hiss.wav",
-        "name": "Hiss, one-second noise loop"
+      "music-box": {
+        "uri": "music-box.wav",
+        "name": "Music box, 8-second loop"
       }
     }
   },
@@ -253,7 +253,7 @@
     },
     {
       "id": "music-box",
-      "name": "Hiss standing in for a music box, room A",
+      "name": "Music box in room A, behind the wall",
       "transform": {
         "position": [
           -3,
@@ -274,7 +274,7 @@
           "color": "#ef476f"
         },
         "audio": {
-          "sound": "hiss",
+          "sound": "music-box",
           "loop": true,
           "playOnStart": true
         }

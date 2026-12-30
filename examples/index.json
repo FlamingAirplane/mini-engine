@@ -62,13 +62,13 @@
   {
     "id": "rays-two-rooms",
     "name": "Sound through a door",
-    "description": "A steady hiss (standing in for a music box) in the next room. Its sound comes through the open door: a little muffled, and from the door side. Drag to look around.",
+    "description": "A soft music box tune in the next room. Its sound comes through the open door: a little muffled, and from the door side. Drag to look around.",
     "scene": "rays/two-rooms.json"
   },
   {
     "id": "rays-open-area",
     "name": "Sound in the open",
-    "description": "A steady hiss (standing in for a campfire) in an open field: no room echo, nothing in its way.",
+    "description": "A soft brook in an open field: no room echo, nothing in its way.",
     "scene": "rays/open-area.json"
   }
 ]

@@ -12,7 +12,7 @@ const source = readFileSync(join(HERE, 'now-reading.script.js'), 'utf8').trimEnd
 const data = createEmptyScene({ name: 'Now reading' });
 data.settings.sky = { color: '#14161f' };
 data.settings.ambient = { color: '#ffffff', intensity: 0.8 };
-data.settings.camera = { position: [0, 1.4, 3.6], target: [0, 1.4, 0], fov: 50 };
+data.settings.camera = { position: [0, 1.4, 6.4], target: [0, 1.4, 0], fov: 50 };
 data.entities = [
   {
     id: 'sun', name: 'Sun', transform: { position: [3, 6, 5] },

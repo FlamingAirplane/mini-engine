@@ -19,6 +19,8 @@ const BASS_MONO = { crossover: 100 };
 // (linear Q 0.7071) in series make a 4th-order Linkwitz-Riley split: low and high add up to all-pass.
 const BASS_STAGE_Q_DB = 20 * Math.log10(Math.SQRT1_2); // about -3.01 dB
 const TAP_LIMITS = { minDelay: 0.001, maxDelay: 0.02, capGain: 10 ** (-10 / 20), floorGain: 10 ** (-60 / 20), total: 0.5 };
+// A value that changes while a sound plays glides to its new value (this time constant, in seconds), so it does not step.
+const GLIDE_TAU = 0.012;
 
 const clamp = (value, fallback, min, max) => {
   const n = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
@@ -111,35 +113,45 @@ export function createAudioEffects(context) {
     return time;
   }
 
+  // A value set at once when the chain is made, or glided to when the sound is already playing (glide).
+  function setParam(param, value, glide) {
+    if (glide) param.setTargetAtTime(value, context.currentTime, GLIDE_TAU);
+    else param.value = value;
+  }
+
   /**
    * The numbers of a filter, set on a new or a playing one. `q` is a plain ratio for every type. Web Audio
    * reads Q in dB for lowpass and highpass only, so those get 20 * log10(q); the other types get q as it is.
    */
-  function setFilter(node, spec) {
+  function setFilter(node, spec, glide) {
     node.type = spec.type ?? FILTER.type;
-    node.frequency.value = clamp(spec.frequency, FILTER.frequency, 20, 20000);
+    setParam(node.frequency, clamp(spec.frequency, FILTER.frequency, 20, 20000), glide);
     const dbType = node.type === 'lowpass' || node.type === 'highpass';
     const q = clamp(spec.q, dbType ? FILTER_Q_DB1 : FILTER.q, 0.0001, FILTER_Q_MAX);
     node.Q.value = dbType ? 20 * Math.log10(q) : q;
     node.gain.value = clamp(spec.gain, FILTER.gain, -40, 40);
   }
 
-  function setEcho(nodes, spec) {
-    nodes.delay.delayTime.value = clamp(spec.delay, ECHO.delay, 0.001, 5);
-    nodes.feedback.gain.value = clamp(spec.feedback, ECHO.feedback, 0, 0.95);
-    nodes.wet.gain.value = clamp(spec.mix, ECHO.mix, 0, 1);
+  function setEcho(nodes, spec, glide) {
+    setParam(nodes.delay.delayTime, clamp(spec.delay, ECHO.delay, 0.001, 5), glide);
+    setParam(nodes.feedback.gain, clamp(spec.feedback, ECHO.feedback, 0, 0.95), glide);
+    setParam(nodes.wet.gain, clamp(spec.mix, ECHO.mix, 0, 1), glide);
   }
 
-  function setReverb(nodes, spec) {
-    nodes.wet.gain.value = clamp(spec.mix, REVERB.mix, 0, 1);
-    nodes.convolver.buffer = reverbImpulse(clamp(spec.seconds, REVERB.seconds, 0.1, 10), clamp(spec.decay, REVERB.decay, 0.1, 10));
+  // The impulse (the room's length and decay) is set only when the chain is made: a change of it is a new chain.
+  const reverbKey = (spec) => `${clamp(spec.seconds, REVERB.seconds, 0.1, 10)}|${clamp(spec.decay, REVERB.decay, 0.1, 10)}`;
+
+  function setReverb(nodes, spec, glide) {
+    setParam(nodes.wet.gain, clamp(spec.mix, REVERB.mix, 0, 1), glide);
+    if (!glide) nodes.convolver.buffer = reverbImpulse(clamp(spec.seconds, REVERB.seconds, 0.1, 10), clamp(spec.decay, REVERB.decay, 0.1, 10));
+    nodes.key = reverbKey(spec);
   }
 
-  function setTaps(taps, spec) {
+  function setTaps(taps, spec, glide) {
     spec.forEach((tap, i) => {
       const { delay, gain } = tapValues(tap);
-      taps[i].delay.delayTime.value = delay;
-      taps[i].gain.gain.value = gain;
+      setParam(taps[i].delay.delayTime, delay, glide);
+      setParam(taps[i].gain.gain, gain, glide);
     });
   }
 
@@ -167,7 +179,7 @@ export function createAudioEffects(context) {
     let filterNode = null;
     if (first.filter) {
       filterNode = node(context.createBiquadFilter());
-      setFilter(filterNode, first.filter);
+      setFilter(filterNode, first.filter, false);
       tail.connect(filterNode);
       tail = filterNode;
     }
@@ -184,7 +196,7 @@ export function createAudioEffects(context) {
         return { delay, gain };
       });
       tail.connect(sum); // the direct sound, then the taps summed into it
-      setTaps(tapNodes, first.taps);
+      setTaps(tapNodes, first.taps, false);
       tail = sum;
     }
 
@@ -195,7 +207,7 @@ export function createAudioEffects(context) {
       const feedback = node(context.createGain());
       const wet = node(context.createGain());
       echoNodes = { delay, feedback, wet };
-      setEcho(echoNodes, first.echo);
+      setEcho(echoNodes, first.echo, false);
       tail.connect(mix); // the dry sound
       tail.connect(delay);
       delay.connect(feedback);
@@ -211,7 +223,7 @@ export function createAudioEffects(context) {
       const convolver = node(context.createConvolver());
       const wet = node(context.createGain());
       reverbNodes = { convolver, wet };
-      setReverb(reverbNodes, first.reverb);
+      setReverb(reverbNodes, first.reverb, false);
       tail.connect(mix); // the dry sound
       tail.connect(convolver);
       convolver.connect(wet); // the room
@@ -227,10 +239,12 @@ export function createAudioEffects(context) {
         const wanted = onEffects(next);
         if (Boolean(wanted.filter) !== Boolean(filterNode) || Boolean(wanted.echo) !== Boolean(echoNodes)
           || Boolean(wanted.reverb) !== Boolean(reverbNodes) || (wanted.taps?.length ?? 0) !== (tapNodes?.length ?? 0)) return null;
-        if (filterNode) setFilter(filterNode, wanted.filter);
-        if (tapNodes) setTaps(tapNodes, wanted.taps);
-        if (echoNodes) setEcho(echoNodes, wanted.echo);
-        if (reverbNodes) setReverb(reverbNodes, wanted.reverb);
+        // A different room (impulse) is a different chain: the caller crossfades to it rather than swapping the buffer.
+        if (reverbNodes && wanted.reverb && reverbKey(wanted.reverb) !== reverbNodes.key) return null;
+        if (filterNode) setFilter(filterNode, wanted.filter, true);
+        if (tapNodes) setTaps(tapNodes, wanted.taps, true);
+        if (echoNodes) setEcho(echoNodes, wanted.echo, true);
+        if (reverbNodes) setReverb(reverbNodes, wanted.reverb, true);
         chain.tail = tailOf(wanted);
         return chain;
       },
@@ -248,31 +262,24 @@ export function createAudioEffects(context) {
 
   /**
    * Gives one playing sound another set of effects without starting it again. The chain is
-   * changed in place when the same kinds stay on, else a new one is put between the source and
-   * the gain, and the old one is disconnected.
-   * @param {{source: AudioNode | null, gain: AudioNode | null, chain: object | null}} voice
+   * changed in place (glided) when the same kinds stay on. Otherwise a new chain is made and
+   * `swap(voice, before, chain)` (audio.js) crossfades the sound from the old chain to the new one.
+   * @param {{record: object, assetId: string, chain: object | null}} voice
    * @param {{filter?: object, echo?: object, reverb?: object}} [spec]
+   * @param {(voice: object, before: object | null, chain: object | null) => void} swap
    */
-  function retune(voice, spec) {
+  function retune(voice, spec, swap) {
     const before = voice.chain;
     let chain = before ? before.update(spec) : null;
     if (!chain) chain = createChain(spec);
     if (chain === before) return;
-    if (before) before.dispose();
     voice.chain = chain;
-    const source = voice.source;
-    const gain = voice.gain;
-    if (!source || !gain) return;
-    source.disconnect();
-    if (!chain) return source.connect(gain);
-    chain.output.disconnect();
-    chain.output.connect(gain);
-    source.connect(chain.input);
+    swap(voice, before, chain);
   }
 
   /** Gives every playing voice of one object and sound another set of effects. */
-  function setEffects(record, assetId, spec, voices) {
-    for (const voice of voices) if (voice.record === record && voice.assetId === assetId) retune(voice, spec);
+  function setEffects(record, assetId, spec, voices, swap) {
+    for (const voice of voices) if (voice.record === record && voice.assetId === assetId) retune(voice, spec, swap);
   }
 
   /**

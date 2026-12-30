@@ -101,6 +101,8 @@ class NowReading extends Script {
     const image = new Image();
     image.crossOrigin = 'anonymous'; // a picture without this would block the screen; on error the cover stays off
     image.onload = () => { if (this.coverSrc === src) this.cover = image; };
+    // A failed picture forgets its address, so the next refresh asks for it again.
+    image.onerror = () => { if (this.coverSrc === src) this.coverSrc = null; };
     image.src = src;
   }
 

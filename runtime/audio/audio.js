@@ -21,6 +21,13 @@ const OPEN_HZ = 20000;
 // The filter a script's filter gets when it does not say a frequency (effects.js, FILTER).
 const FILTER_HZ = 1000;
 const MAX_ONE_SHOTS = 32;
+// A sound starts and stops over these few milliseconds instead of jumping (seconds). A new effects chain
+// fades in as the old one fades out, over CROSSFADE.
+const FADE_IN = 0.02;
+const FADE_OUT = 0.02;
+const CROSSFADE = 0.03;
+// A gain or ray change glides to its new value over this time constant (seconds), so it does not step.
+const GLIDE_TAU = 0.012;
 
 // Full volume up to this many metres from the camera, half volume at twice that.
 const REF_DISTANCE = 10;
@@ -166,14 +173,20 @@ export function createAudioSystem({ loader, createContext = defaultCreateContext
     for (const voice of voices) {
       if (voice.record !== record || done.has(voice.assetId)) continue;
       done.add(voice.assetId);
-      effects.setEffects(record, voice.assetId, effectsFor(record, voice.assetId), voices);
+      effects.setEffects(record, voice.assetId, effectsFor(record, voice.assetId), voices, swapChain);
     }
   }
 
   // Gain and position of one object's sounds, from its ray state (1 and its own place when rays are off).
+  // A playing sound glides to the new gain, so a step in the ray trace does not click.
   function placeRay(record) {
     const gain = record.ray?.gain ?? 1;
-    for (const voice of voices) if (voice.record === record && voice.gain) voice.gain.gain.value = voice.volume * gain;
+    for (const voice of voices) {
+      if (voice.record !== record || !voice.gain) continue;
+      const target = voice.volume * gain;
+      if (voice.lane && context) voice.gain.gain.setTargetAtTime(target, context.currentTime, GLIDE_TAU);
+      else voice.gain.gain.value = target;
+    }
     if (record.panner) placePanner(record.panner, ...spotOf(record));
   }
 
@@ -296,6 +309,71 @@ export function createAudioSystem({ loader, createContext = defaultCreateContext
     }
   }
 
+  // A lane is one way the source reaches the voice's gain: source -> chain (or straight) -> path -> gain.
+  // The path's own gain is what fades, so a chain can be faded in or out without a click.
+  function openLane(voice, chain) {
+    const path = context.createGain();
+    path.gain.value = 0;
+    const entry = chain ? chain.input : path;
+    voice.source.connect(entry);
+    if (chain) chain.output.connect(path);
+    path.connect(voice.gain);
+    const lane = { chain, entry, path };
+    voice.lanes.push(lane);
+    voice.lane = lane;
+    return lane;
+  }
+
+  // Gain of a lane's path glides to `to` over `seconds`, from where it is now.
+  function fadeLane(lane, to, seconds) {
+    const param = lane.path.gain;
+    const now = context.currentTime;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(param.value, now);
+    param.linearRampToValueAtTime(to, now + seconds);
+  }
+
+  // Takes a lane out and frees its chain; the source stops reaching it.
+  function closeLane(voice, lane) {
+    const at = voice.lanes.indexOf(lane);
+    if (at >= 0) voice.lanes.splice(at, 1);
+    if (voice.lane === lane) voice.lane = null;
+    try {
+      voice.source?.disconnect(lane.entry);
+    } catch {
+      // Already gone.
+    }
+    try {
+      lane.chain?.dispose();
+    } catch {
+      // Disconnecting is best effort.
+    }
+    lane.path.disconnect();
+  }
+
+  // The effects chain of a playing sound changes: the new chain fades in while the old one fades out.
+  // A sound that has not started yet has nothing wired, so its new chain is simply dropped and startVoice makes one.
+  function swapChain(voice, before, chain) {
+    if (!voice.source || !voice.gain) {
+      try {
+        before?.dispose();
+        chain?.dispose();
+      } catch {
+        // Disconnecting is best effort.
+      }
+      voice.chain = null;
+      return;
+    }
+    const from = voice.lane;
+    voice.chain = chain;
+    const to = openLane(voice, chain);
+    fadeLane(to, 1, CROSSFADE);
+    if (from) {
+      fadeLane(from, 0, CROSSFADE);
+      setTimeout(() => closeLane(voice, from), CROSSFADE * 1e3 + 10).unref?.();
+    }
+  }
+
   function kill(voice) {
     if (voice.dead) return;
     voice.dead = true;
@@ -305,31 +383,49 @@ export function createAudioSystem({ loader, createContext = defaultCreateContext
     const waiting = buffers.get(voice.assetId)?.waiting;
     const queued = waiting ? waiting.indexOf(voice) : -1;
     if (queued >= 0) waiting.splice(queued, 1);
-    if (voice.source) {
-      voice.source.onended = null;
-      try {
-        voice.source.stop();
-      } catch {
-        // Already stopped.
-      }
-      voice.source.disconnect();
+    const source = voice.source;
+    const lanes = voice.lanes.slice();
+    const current = voice.lane;
+    if (source) {
+      source.onended = null;
       voice.source = null;
-    }
-    if (voice.chain) {
-      try {
-        voice.chain.dispose();
-      } catch {
-        // Disconnecting is best effort.
+      // A running sound fades out over FADE_OUT before it stops; a paused one (frozen context) stops at once.
+      const fade = Boolean(current && context && !paused && voice.gain);
+      if (fade) {
+        fadeLane(current, 0, FADE_OUT);
+        try {
+          source.stop(context.currentTime + FADE_OUT);
+        } catch {
+          // Already stopped.
+        }
+        setTimeout(() => {
+          for (const lane of lanes) closeLane(voice, lane);
+          try {
+            source.disconnect();
+          } catch {
+            // Already gone.
+          }
+        }, FADE_OUT * 1e3 + 10).unref?.();
+      } else {
+        try {
+          source.stop();
+        } catch {
+          // Already stopped.
+        }
+        for (const lane of lanes) closeLane(voice, lane);
+        source.disconnect();
       }
-      voice.chain = null;
     }
+    voice.chain = null;
     if (voice.panNode) {
       voice.panNode.disconnect();
       voice.panNode = null;
     }
     if (voice.gain) {
-      voice.gain.disconnect();
+      const gainNode = voice.gain;
       voice.gain = null;
+      if (source && current && context) setTimeout(() => gainNode.disconnect(), FADE_OUT * 1e3 + 10).unref?.();
+      else gainNode.disconnect();
     }
     if (voice.record.removed && !voices.some((other) => other.record === voice.record)) {
       voice.record.effects = null;
@@ -350,16 +446,13 @@ export function createAudioSystem({ loader, createContext = defaultCreateContext
       voice.gain = gain;
       gain.gain.value = voice.volume * (voice.record.ray?.gain ?? 1);
 
-      let head = source;
-      const chain = makeChain(voice);
-      if (chain) {
-        voice.chain = chain;
-        head.connect(chain.input);
-        head = chain.output;
-      }
-      head.connect(gain);
+      // The first lane fades in from silence, so the sound does not start with a step.
+      const lane = openLane(voice, makeChain(voice));
+      voice.chain = lane.chain;
+      fadeLane(lane, 1, FADE_IN);
 
       let tail = gain;
+      // The gain feeds the rest of the path: the lane's path is already wired to it.
       if (voice.pan !== 0) {
         const pan = context.createStereoPanner();
         pan.pan.value = voice.pan;
@@ -473,6 +566,8 @@ export function createAudioSystem({ loader, createContext = defaultCreateContext
       gain: null,
       panNode: null,
       chain: null,
+      lanes: [], // the ways the source reaches the gain (more than one while a chain crossfades)
+      lane: null, // the lane that is current
       dead: false,
     };
     voices.push(voice);
@@ -667,7 +762,7 @@ export function createAudioSystem({ loader, createContext = defaultCreateContext
     if (!record || !changes) return;
     const saved = (record.effects ??= {});
     saved[assetId] = { ...(saved[assetId] ?? record.audio?.effects), ...changes };
-    effects?.setEffects(record, assetId, effectsFor(record, assetId), voices);
+    effects?.setEffects(record, assetId, effectsFor(record, assetId), voices, swapChain);
   }
 
   function setListener(position, forward, up) {
