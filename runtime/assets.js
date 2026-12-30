@@ -195,14 +195,17 @@ function mediaReason(error) {
   }
 }
 
-function startVideo(video, uri, baseUrl, patience) {
+function startVideo(video, uri, baseUrl, patience, wanted = () => true) {
   return new Promise((resolve, reject) => {
     let settled = false;
     let quiet = 0;
+    // A data: URI is turned into a blob first. That can take more than a second for a big video, and
+    // the source is not set until it is done, so the watchdog must not count that time as "let go".
+    let decoding = false;
     // Only quiet seconds count: a slow download reports progress, and a page that nobody looks at
     // may not load videos at all.
     const clock = patience > 0 ? setInterval(() => {
-      if (!video.src) finish(reject, new Reason(mediaReason({ code: 1 }), 'BAD_VIDEO')); // let go in the meantime
+      if (!video.src && !decoding) finish(reject, new Reason(mediaReason({ code: 1 }), 'BAD_VIDEO')); // let go in the meantime
       else if (!globalThis.document?.hidden && ++quiet >= patience) finish(reject, new Reason(`it did not answer for ${patience} seconds`, 'VIDEO_TIMEOUT'));
     }, 1000) : null;
     clock?.unref?.(); // Node must not wait for it
@@ -224,8 +227,23 @@ function startVideo(video, uri, baseUrl, patience) {
     const resolved = resolveUri(uri, baseUrl);
     const setSrc = (s) => { if (!settled) { video.src = s; if (video.readyState >= 1) ready(); } };
     if (!isInline(uri)) video.crossOrigin = 'anonymous';
+    // A video let go while it decodes gets no source and no blob URL (nothing would ever revoke it).
+    const letGo = () => { finish(reject, new Reason('the video was let go while it loaded', 'LET_GO')); };
     if (resolved.startsWith('data:')) {
-      fetch(resolved).then((r) => r.blob()).then((b) => settled || setSrc(video._b = URL.createObjectURL(b)), () => setSrc(resolved));
+      decoding = true;
+      fetch(resolved).then((r) => r.blob()).then((b) => {
+        decoding = false;
+        if (settled) return;
+        if (!wanted()) return letGo();
+        const url = URL.createObjectURL(b);
+        video._b = url;
+        setSrc(url);
+      }, () => {
+        decoding = false;
+        if (settled) return;
+        if (!wanted()) return letGo();
+        setSrc(resolved);
+      });
     } else setSrc(resolved);
   });
 }
@@ -565,7 +583,7 @@ export function createAssetLoader(options = {}) {
         return Promise.reject(failure);
       }
       cache.videos.set(assetId, entry);
-      created.promise = startVideo(created.video, source, baseUrl, options.videoPatience).catch((error) => {
+      created.promise = startVideo(created.video, source, baseUrl, options.videoPatience, () => !disposed && !created.dead).catch((error) => {
         const failure = fail('videos', assetId, error);
         const current = cache.videos.get(assetId) === created;
         if (current) {
