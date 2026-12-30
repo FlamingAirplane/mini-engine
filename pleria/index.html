@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pleria: make a mosaic from a picture or video</title>
+<meta name="description" content="Turn a picture or video into a Pleria mosaic of coloured pieces. Runs in your browser. Nothing is uploaded.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Pleria</h1>
+  <p class="lead">Turn a picture or video into a mosaic of coloured pieces. It all happens on your device. Nothing is uploaded.</p>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="pick-h">
+    <h2 id="pick-h">1. Pick a picture or video</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*,video/*">
+      <span class="drop-title">Choose a file</span>
+      <span class="drop-sub">or drop a picture or video here</span>
+    </label>
+    <button type="button" class="ghost" id="sample">Try a sample picture</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="preview-card" aria-labelledby="preview-h" hidden>
+    <h2 id="preview-h">2. Check the result</h2>
+    <div class="compare" id="compare">
+      <canvas id="before" aria-label="Original"></canvas>
+      <canvas id="after" aria-label="Pleria result"></canvas>
+      <div class="divider" id="divider"></div>
+      <span class="tag tag-l">Before</span>
+      <span class="tag tag-r">Pleria</span>
+    </div>
+    <label class="slider-row">
+      <span>Move the line to compare</span>
+      <input type="range" id="split" min="0" max="100" value="50" aria-label="Before and after position">
+    </label>
+  </section>
+
+  <section class="card" id="controls-card" aria-labelledby="look-h">
+    <h2 id="look-h">3. Choose the look</h2>
+    <div class="presets" role="group" aria-label="Look">
+      <button type="button" class="chip on" data-look="follow">Follow shapes</button>
+      <button type="button" class="chip" data-look="square">Square tiles</button>
+    </div>
+    <p class="hint">Follow shapes: pieces run along edges and surfaces, the default look. Square tiles: a plain grid.</p>
+
+    <div class="presets" role="group" aria-label="Piece size presets">
+      <button type="button" class="chip" data-preset="fine">Fine</button>
+      <button type="button" class="chip on" data-preset="standard">Standard</button>
+      <button type="button" class="chip" data-preset="chunky">Chunky</button>
+    </div>
+    <label class="field" for="size">
+      <span class="field-name">Piece size <output id="size-out">6</output></span>
+      <input type="range" id="size" min="2" max="32" step="1" value="6">
+    </label>
+    <p class="hint">Bigger number, bigger pieces. Sizes are measured against the picture height.</p>
+
+    <fieldset class="gaps">
+      <legend>Gaps between pieces</legend>
+      <label><input type="radio" name="gaps" value="flat" checked> Flat colour</label>
+      <label><input type="radio" name="gaps" value="dark"> Dark gaps</label>
+      <label><input type="radio" name="gaps" value="sharp"> Sharp picture</label>
+    </fieldset>
+
+    <div class="follow-only">
+      <fieldset class="gaps">
+        <legend>Movement</legend>
+        <label><input type="radio" name="style" value="calm" checked> Calm (plain areas run level)</label>
+        <label><input type="radio" name="style" value="lively"> Lively (curves follow the picture)</label>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="raised" checked> Raised pieces (lit from the top left)</label>
+    </div>
+
+    <details class="more">
+      <summary>More options</summary>
+      <label class="field" for="variety">
+        <span class="field-name">Shade variety <output id="variety-out">0.5</output></span>
+        <input type="range" id="variety" min="0" max="2" step="0.05" value="0.5">
+      </label>
+      <label class="field follow-only" for="linedark">
+        <span class="field-name">Line darkness <output id="linedark-out">0.35</output></span>
+        <input type="range" id="linedark" min="0" max="1" step="0.05" value="0.35">
+      </label>
+      <label class="field square-only" for="minshape">
+        <span class="field-name">Smallest shape <output id="minshape-out">0</output></span>
+        <input type="range" id="minshape" min="0" max="1" step="0.05" value="0">
+      </label>
+      <button type="button" class="ghost" id="reset">Reset to standard</button>
+    </details>
+  </section>
+
+  <section class="card" id="get-card" aria-labelledby="get-h" hidden>
+    <h2 id="get-h">4. Download</h2>
+    <button type="button" class="primary" id="dl-pic" hidden disabled>Download picture (PNG)</button>
+    <button type="button" class="primary" id="make-vid" hidden disabled>Make Pleria video</button>
+    <button type="button" class="ghost" id="stop-vid" hidden>Stop and keep what is made</button>
+    <progress id="prog" max="100" value="0" hidden></progress>
+    <p class="status" id="prog-text" role="status" aria-live="polite"></p>
+    <video id="video-out" controls playsinline hidden></video>
+    <a class="primary" id="dl-vid" hidden download>Download video</a>
+    <p class="hint" id="vid-format"></p>
+  </section>
+
+  <section class="card help" aria-labelledby="help-h">
+    <h2 id="help-h">Formats and limits</h2>
+    <ul>
+      <li><strong>Pictures in:</strong> JPG, PNG, WebP, and the first frame of GIF. HEIC opens only where the browser supports it (Safari on iPhone usually does).</li>
+      <li><strong>Videos in:</strong> MP4 (H.264) and WebM (VP8, VP9), as far as your browser can play them.</li>
+      <li><strong>Sound:</strong> kept when the browser allows it. The sound check happens when you make the video.</li>
+      <li><strong>Pictures out:</strong> PNG.</li>
+      <li><strong>Video out:</strong> MP4 where the browser can record it (Safari, iPhone and recent Chrome), otherwise WebM. The page tells you which one it will make.</li>
+      <li><strong>Size limits:</strong> pictures over 60 MB and videos over 300 MB are refused. Very large pictures are made smaller first.</li>
+      <li><strong>Video size and smoothness:</strong> a video is made at most 480 px on its longest side. It may look choppy: the page makes about 10 to 40 pictures a second depending on the device, and skips the frames it cannot keep up with. The clip plays through in about its own length. Keep this page open and in front while it runs.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">Pleria runs entirely in your browser. No accounts, no uploads.</footer>
+
+<script src="pleria.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

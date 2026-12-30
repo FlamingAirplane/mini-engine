@@ -1,0 +1,106 @@
+/* Pleria page. Mobile first: works at 390 px wide, then grows for desktop. */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1d2330;
+  background: #eef1f6;
+  overflow-x: hidden;
+}
+main, .top, .foot { width: 100%; max-width: 760px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.top { padding-top: 20px; }
+h1 { margin: 0 0 4px; font-size: 28px; }
+h2 { margin: 0 0 12px; font-size: 18px; }
+.lead { margin: 0 0 12px; color: #4a5568; }
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 14px 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  min-width: 0;
+}
+.hint { margin: 6px 0 12px; font-size: 14px; color: #5a6475; }
+.status { margin: 10px 0 0; font-size: 15px; min-height: 1.5em; overflow-wrap: anywhere; }
+
+/* Buttons and chips: big targets for fingers. */
+button, .primary, .ghost, .chip {
+  font: inherit;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #b8c2d1;
+  background: #fff;
+  color: #1d2330;
+  cursor: pointer;
+  touch-action: manipulation;
+  max-width: 100%;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+.primary { display: block; width: 100%; background: #2b6cb0; border-color: #2b6cb0; color: #fff; text-align: center; text-decoration: none; margin: 6px 0; font-weight: 600; }
+.primary:disabled { background: #7d98b8; border-color: #7d98b8; }
+.ghost { display: block; width: 100%; margin-top: 10px; background: #f7f9fc; }
+#make-vid { width: 100%; margin: 6px 0; font-weight: 600; background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+#stop-vid { width: 100%; margin: 6px 0; }
+.chip { flex: 1 1 0; min-width: 0; }
+.chip.on { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+a.primary:focus, button:focus-visible, input:focus-visible, .drop:focus-within {
+  outline: 3px solid #f6ad55;
+  outline-offset: 2px;
+}
+
+/* Drop zone: the whole box is the file picker. */
+.drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 120px; padding: 16px; border: 2px dashed #8aa0bd; border-radius: 12px;
+  background: #f5f8fc; text-align: center; cursor: pointer; position: relative;
+}
+.drop.over { background: #e4eefb; border-color: #2b6cb0; }
+.drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.drop-title { font-weight: 700; font-size: 17px; }
+.drop-sub { font-size: 14px; color: #5a6475; margin-top: 4px; }
+
+/* Before / after. */
+.compare {
+  position: relative; width: 100%; background: #101318; border-radius: 10px; overflow: hidden;
+  aspect-ratio: 3 / 4; max-height: 70vh; touch-action: none;
+}
+.compare canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.compare #after { clip-path: inset(0 0 0 50%); }
+.divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.tag { position: absolute; top: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 13px; }
+.tag-l { left: 8px; }
+.tag-r { right: 8px; }
+.slider-row { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 15px; }
+input[type="range"] { width: 100%; min-height: 36px; accent-color: #2b6cb0; }
+
+/* Controls. */
+.presets { display: flex; gap: 8px; margin-bottom: 14px; }
+.field { display: block; margin: 12px 0 0; }
+.field-name { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 2px; }
+output { font-variant-numeric: tabular-nums; color: #2b6cb0; }
+.gaps { border: 0; margin: 14px 0 0; padding: 0; }
+.gaps legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.gaps label { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.gaps input, .check input { width: 20px; height: 20px; accent-color: #2b6cb0; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 10px; }
+.more { margin-top: 14px; border-top: 1px solid #e3e8f0; padding-top: 10px; }
+.more summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+progress { width: 100%; height: 14px; accent-color: #2b6cb0; }
+video#video-out { display: block; width: 100%; max-height: 70vh; margin-top: 10px; border-radius: 10px; background: #101318; }
+
+.help ul { margin: 0; padding-left: 20px; }
+.help li { margin: 6px 0; }
+.foot { font-size: 13px; color: #5a6475; padding-top: 4px; padding-bottom: 28px; text-align: center; }
+
+/* Wider screens: two columns for the controls and the preview. */
+@media (min-width: 760px) {
+  body { font-size: 17px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
+  main > .card { margin: 14px 0; }
+  main > .help { grid-column: 1 / -1; }
+  #preview-card { grid-row: span 2; }
+  .compare { max-height: 78vh; }
+}
