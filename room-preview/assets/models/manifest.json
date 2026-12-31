@@ -30,6 +30,14 @@
       "sharedTextures": [
         "food-kit/Textures/colormap.png"
       ]
+    },
+    "nature-kit": {
+      "name": "Nature Kit",
+      "author": "Kenney",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sharedTextures": []
     }
   },
   "models": {
@@ -337,6 +345,118 @@
       "dependencies": [
         "food-kit/Textures/colormap.png"
       ]
+    },
+    "bed": {
+      "file": "furniture-kit/bedSingle.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 18636
+    },
+    "toilet": {
+      "file": "furniture-kit/toilet.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit (2.0)",
+      "license": "CC0-1.0",
+      "bytes": 18112
+    },
+    "bathroomSink": {
+      "file": "furniture-kit/bathroomSink.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit (2.0)",
+      "license": "CC0-1.0",
+      "bytes": 22536
+    },
+    "bathtub": {
+      "file": "furniture-kit/bathtub.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit (2.0)",
+      "license": "CC0-1.0",
+      "bytes": 35500
+    },
+    "bathroomMirror": {
+      "file": "furniture-kit/bathroomMirror.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit (2.0)",
+      "license": "CC0-1.0",
+      "bytes": 6792
+    },
+    "bench": {
+      "file": "furniture-kit/bench.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit (2.0)",
+      "license": "CC0-1.0",
+      "bytes": 10756
+    },
+    "rugDoormat": {
+      "file": "furniture-kit/rugDoormat.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit (2.0)",
+      "license": "CC0-1.0",
+      "bytes": 13812
+    },
+    "tree_default": {
+      "file": "nature-kit/tree_default.glb",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "pack": "Nature Kit",
+      "license": "CC0-1.0",
+      "bytes": 9428
+    },
+    "tree_oak": {
+      "file": "nature-kit/tree_oak.glb",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "pack": "Nature Kit",
+      "license": "CC0-1.0",
+      "bytes": 14644
+    },
+    "plant_bushDetailed": {
+      "file": "nature-kit/plant_bushDetailed.glb",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "pack": "Nature Kit",
+      "license": "CC0-1.0",
+      "bytes": 10172
+    },
+    "flower_redA": {
+      "file": "nature-kit/flower_redA.glb",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "pack": "Nature Kit",
+      "license": "CC0-1.0",
+      "bytes": 7104
+    },
+    "flower_yellowA": {
+      "file": "nature-kit/flower_yellowA.glb",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "pack": "Nature Kit",
+      "license": "CC0-1.0",
+      "bytes": 7120
+    },
+    "flower_purpleA": {
+      "file": "nature-kit/flower_purpleA.glb",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "pack": "Nature Kit",
+      "license": "CC0-1.0",
+      "bytes": 7112
+    },
+    "grass_leafs": {
+      "file": "nature-kit/grass_leafs.glb",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "pack": "Nature Kit",
+      "license": "CC0-1.0",
+      "bytes": 4608
+    },
+    "fence_simple": {
+      "file": "nature-kit/fence_simple.glb",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "pack": "Nature Kit",
+      "license": "CC0-1.0",
+      "bytes": 5712
+    },
+    "rock_smallA": {
+      "file": "nature-kit/rock_smallA.glb",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "pack": "Nature Kit",
+      "license": "CC0-1.0",
+      "bytes": 3044
     }
   },
   "missingSlotsFallback": [
