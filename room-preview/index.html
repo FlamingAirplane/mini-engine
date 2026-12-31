@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>adine.me — 3D Room Preview (Phase 2)</title>
+  <link rel="stylesheet" href="./css/preview.css" />
+</head>
+<body>
+  <div id="mini-engine-root" aria-label="Interactive 3D room preview"></div>
+
+  <header class="top-bar" aria-label="Room controls">
+    <div class="bar-group">
+      <div class="brand">adine.me Room Preview</div>
+    </div>
+    <div class="bar-group">
+      <button type="button" id="btn-glitch" class="ctrl-btn" aria-pressed="true" title="Cycle outer wall-screen glitch preset">Glitch: Subtle</button>
+      <button type="button" id="btn-retro" class="ctrl-btn" aria-pressed="false">Pixel Look: OFF</button>
+      <button type="button" id="btn-mute" class="ctrl-btn" aria-pressed="false">Sound On</button>
+      <button type="button" id="btn-panel" class="ctrl-btn" aria-expanded="false" aria-controls="room-drawer">Info &amp; Live</button>
+    </div>
+  </header>
+
+  <nav id="mood-strip" class="mood-strip" aria-label="Scene moods"></nav>
+
+  <div id="hint-pill" class="hint-pill" aria-hidden="true">
+    Move mouse to look (click to lock) · WASD to walk · 1-6 moods
+  </div>
+
+  <div id="touch-pad" class="touch-pad" role="application" aria-label="Touch movement pad">
+    <div id="touch-pad-knob" class="touch-pad-knob"></div>
+  </div>
+
+  <aside id="room-drawer" class="room-drawer" aria-label="Live content and room hotspots" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>Room Info &amp; Live Hooks</h2>
+      <button type="button" id="btn-close-drawer" class="ctrl-btn" aria-label="Close panel">Close</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <section id="fallback-panel" class="fallback-panel" aria-label="Room summary (non-WebGL fallback)" hidden>
+    <div class="fallback-inner">
+      <h1>adine.me 3D Room Preview</h1>
+      <p>Your browser could not start 3D graphics (WebGL 2). Here is the accessible room overview:</p>
+      <ul>
+        <li><strong>Desk / Computer:</strong> Workstation setup with monitor glow, sketchbook, drawing tablet, pen cup, mug, and notebooks.</li>
+        <li><strong>Bookcase:</strong> Shelves paired with the Now Reading (AniList) public hook (<code>your-anilist-name</code>).</li>
+        <li><strong>Board Games:</strong> 3-tier oak and walnut shelf with 8 game boxes, dice tray, dice, meeples, accent lamp, plus a cozy couch side-table nook.</li>
+        <li><strong>Job Posters:</strong> Four framed placeholder gallery slots on the north wall (<code>job-slot-1</code> to <code>job-slot-4</code>). Configure verified entries in <code>js/config.js</code>.</li>
+        <li><strong>Record Cabinet:</strong> Vinyl setup paired with the Recent Music (Last.fm) public hook (<code>your-lastfm-name</code>).</li>
+        <li><strong>TV / Video:</strong> Local looping clip slot (<code>tv-clip.webm</code>); YouTube iframe kept off for zero external requests.</li>
+        <li><strong>Arcade, Whiteboard, Door, Light Switch:</strong> Interactive room props and lighting controls.</li>
+      </ul>
+    </div>
+  </section>
+
+  <noscript>
+    <section class="fallback-panel" aria-label="Room summary (JavaScript disabled)">
+      <div class="fallback-inner">
+        <h1>adine.me 3D Room Preview</h1>
+        <p>JavaScript is disabled. Enable it to explore the interactive 3D room, or review the room summary below:</p>
+        <ul>
+          <li>Desk / Computer · Bookcase (Now Reading / AniList hook) · Board Games Nook &amp; Side Table</li>
+          <li>Job Posters Gallery (4 configurable placeholder slots) · Record Cabinet (Recent Music / Last.fm hook)</li>
+          <li>Big TV (local clip slot) · Arcade · Whiteboard · Door · Light Switch</li>
+        </ul>
+      </div>
+    </section>
+  </noscript>
+
+  <script type="module" src="./js/preview.js"></script>
+</body>
+</html>
