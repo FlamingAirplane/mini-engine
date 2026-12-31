@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-31",
+  "licenseSummary": "All vendored models are CC0 1.0 Universal (Public Domain) from Kenney (https://kenney.nl). Attribution is appreciated but not required.",
+  "packs": {
+    "furniture-kit": {
+      "name": "Furniture Kit (2.0)",
+      "author": "Kenney",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sharedTextures": []
+    },
+    "mini-arcade": {
+      "name": "Mini Arcade (1.2)",
+      "author": "Kenney (additional credits: Fleur Keijsers, Guus Vermeulen)",
+      "sourceUrl": "https://kenney.nl/assets/mini-arcade",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sharedTextures": [
+        "mini-arcade/Textures/colormap.png"
+      ]
+    },
+    "food-kit": {
+      "name": "Food Kit (2.0)",
+      "author": "Kenney",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sharedTextures": [
+        "food-kit/Textures/colormap.png"
+      ]
+    }
+  },
+  "models": {
+    "desk": {
+      "file": "furniture-kit/desk.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 15048
+    },
+    "chair": {
+      "file": "furniture-kit/chairDesk.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 39016
+    },
+    "couch": {
+      "file": "furniture-kit/loungeSofa.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 9644
+    },
+    "sideTable": {
+      "file": "furniture-kit/sideTable.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 8800
+    },
+    "coffeeTable": {
+      "file": "furniture-kit/tableCoffee.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 8256
+    },
+    "roundTable": {
+      "file": "furniture-kit/tableRound.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 6444
+    },
+    "bookcase": {
+      "file": "furniture-kit/bookcaseOpen.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 18020
+    },
+    "boardGameShelf": {
+      "file": "furniture-kit/bookcaseOpenLow.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 11520
+    },
+    "cabinet": {
+      "file": "furniture-kit/cabinetTelevisionDoors.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 16876
+    },
+    "tv": {
+      "file": "furniture-kit/televisionModern.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 6368
+    },
+    "monitor": {
+      "file": "furniture-kit/computerScreen.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 6404
+    },
+    "keyboard": {
+      "file": "furniture-kit/computerKeyboard.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 3476
+    },
+    "mouse": {
+      "file": "furniture-kit/computerMouse.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 5868
+    },
+    "speaker": {
+      "file": "furniture-kit/speaker.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 15744
+    },
+    "speakerSmall": {
+      "file": "furniture-kit/speakerSmall.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 15244
+    },
+    "door": {
+      "file": "furniture-kit/doorway.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 14532
+    },
+    "rug": {
+      "file": "furniture-kit/rugRectangle.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 3188
+    },
+    "plant": {
+      "file": "furniture-kit/pottedPlant.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 7576
+    },
+    "plantSmall1": {
+      "file": "furniture-kit/plantSmall1.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 8224
+    },
+    "plantSmall2": {
+      "file": "furniture-kit/plantSmall2.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 12996
+    },
+    "plantSmall3": {
+      "file": "furniture-kit/plantSmall3.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 8424
+    },
+    "floorLamp": {
+      "file": "furniture-kit/lampRoundFloor.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 6600
+    },
+    "lamp": {
+      "file": "furniture-kit/lampRoundTable.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 6604
+    },
+    "wallLamp": {
+      "file": "furniture-kit/lampWall.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 4828
+    },
+    "pillow": {
+      "file": "furniture-kit/pillowBlue.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 5056
+    },
+    "pillowAlt": {
+      "file": "furniture-kit/pillow.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 5044
+    },
+    "books": {
+      "file": "furniture-kit/books.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 6864
+    },
+    "radio": {
+      "file": "furniture-kit/radio.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 25020
+    },
+    "laptop": {
+      "file": "furniture-kit/laptop.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 5540
+    },
+    "boxClosed": {
+      "file": "furniture-kit/cardboardBoxClosed.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 5400
+    },
+    "boxOpen": {
+      "file": "furniture-kit/cardboardBoxOpen.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 5404
+    },
+    "trashcan": {
+      "file": "furniture-kit/trashcan.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 6452
+    },
+    "plushie": {
+      "file": "furniture-kit/bear.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 11884
+    },
+    "coatRack": {
+      "file": "furniture-kit/coatRackStanding.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 13288
+    },
+    "coffeeMachine": {
+      "file": "furniture-kit/kitchenCoffeeMachine.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 13332
+    },
+    "arcadeMachine": {
+      "file": "mini-arcade/arcade-machine.glb",
+      "sourceUrl": "https://kenney.nl/assets/mini-arcade",
+      "pack": "Mini Arcade 1.2",
+      "license": "CC0-1.0",
+      "bytes": 38896,
+      "dependencies": [
+        "mini-arcade/Textures/colormap.png"
+      ]
+    },
+    "pinball": {
+      "file": "mini-arcade/pinball.glb",
+      "sourceUrl": "https://kenney.nl/assets/mini-arcade",
+      "pack": "Mini Arcade 1.2",
+      "license": "CC0-1.0",
+      "bytes": 58828,
+      "dependencies": [
+        "mini-arcade/Textures/colormap.png"
+      ]
+    },
+    "mug": {
+      "file": "food-kit/mug.glb",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "pack": "Food Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 20236,
+      "dependencies": [
+        "food-kit/Textures/colormap.png"
+      ]
+    },
+    "coffeeCup": {
+      "file": "food-kit/cup-coffee.glb",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "pack": "Food Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 7872,
+      "dependencies": [
+        "food-kit/Textures/colormap.png"
+      ]
+    },
+    "teaCup": {
+      "file": "food-kit/cup-tea.glb",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "pack": "Food Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 9780,
+      "dependencies": [
+        "food-kit/Textures/colormap.png"
+      ]
+    },
+    "sodaCan": {
+      "file": "food-kit/soda-can.glb",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "pack": "Food Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 16384,
+      "dependencies": [
+        "food-kit/Textures/colormap.png"
+      ]
+    }
+  },
+  "missingSlotsFallback": [
+    "pcTower",
+    "headphones",
+    "microphone",
+    "audioInterface",
+    "dice",
+    "boardGameBox",
+    "gameController",
+    "tvRemote",
+    "wateringCan",
+    "toolbox",
+    "whiteboard",
+    "recordCrate"
+  ]
+}

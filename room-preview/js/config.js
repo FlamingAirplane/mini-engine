@@ -5,22 +5,31 @@
 export const PREVIEW_CONFIG = Object.freeze({
   liveFetch: false, // Opt-in: enable live public AniList / Last.fm fetches.
   anilist: Object.freeze({
-    username: 'your-anilist-name',
+    username: 'coming soon',
     endpoint: 'https://graphql.anilist.co',
     sample: Object.freeze({
       title: 'Sample Reading Entry',
       chapter: 12,
-      status: 'Placeholder — set your public AniList username in js/config.js',
+      status: 'Placeholder: coming soon',
     }),
   }),
   lastfm: Object.freeze({
-    username: 'your-lastfm-name',
+    username: 'FlamingAirplane',
+    profile: 'https://www.last.fm/user/FlamingAirplane',
+    snapshotAsOf: 'Dec 31, 2026',
     sample: Object.freeze({
       track: 'Sample Recent Track',
       artist: 'Sample Artist',
       album: 'Sample Album',
-      status: 'Placeholder — set your public Last.fm username in js/config.js',
+      status: 'Placeholder — snapshot asset missing',
     }),
+  }),
+  books: Object.freeze({
+    eyebrow: 'Books · YAWYR Hook (You Are What You Read)',
+    placeholderTitle: 'Bookshelf · Books (YAWYR)',
+    placeholderMeta: 'Coming soon: my shared reading shelf',
+    placeholderNote: 'Books and manga will appear here once sharing is set up.',
+    gistUrl: '',
   }),
   tv: Object.freeze({
     mode: 'local', // 'local' (bundled clip) | 'youtube' (opt-in)
@@ -39,7 +48,7 @@ export const PREVIEW_CONFIG = Object.freeze({
       title: 'Role Slot 1',
       organization: 'Organization placeholder',
       year: 'Year',
-      summary: 'Add verified summary in js/config.js',
+      summary: 'Details coming soon',
       accent: '#8da393',
     },
     {
@@ -47,7 +56,7 @@ export const PREVIEW_CONFIG = Object.freeze({
       title: 'Role Slot 2',
       organization: 'Organization placeholder',
       year: 'Year',
-      summary: 'Add verified summary in js/config.js',
+      summary: 'Details coming soon',
       accent: '#cf7d5c',
     },
     {
@@ -55,7 +64,7 @@ export const PREVIEW_CONFIG = Object.freeze({
       title: 'Role Slot 3',
       organization: 'Organization placeholder',
       year: 'Year',
-      summary: 'Add verified summary in js/config.js',
+      summary: 'Details coming soon',
       accent: '#7ea8c9',
     },
     {
@@ -63,7 +72,7 @@ export const PREVIEW_CONFIG = Object.freeze({
       title: 'Role Slot 4',
       organization: 'Organization placeholder',
       year: 'Year',
-      summary: 'Add verified summary in js/config.js',
+      summary: 'Details coming soon',
       accent: '#58638f',
     },
   ]),
@@ -145,6 +154,12 @@ export const PREVIEW_CONFIG = Object.freeze({
       view: { position: [1.6, 1.6, -1.65], yaw: -1.82, pitch: -0.05 },
     },
     {
+      id: 'books',
+      label: 'Bookshelf · Books',
+      summary: 'My reading shelf from YAWYR (coming soon).',
+      view: { position: [1.75, 1.55, -1.55], yaw: -1.9, pitch: -0.08 },
+    },
+    {
       id: 'board-games',
       label: 'Board Games',
       summary: '3-tier game shelf, dice tray, meeples, ceramic lamp, and couch side-table.',
@@ -159,7 +174,7 @@ export const PREVIEW_CONFIG = Object.freeze({
     {
       id: 'record-cabinet',
       label: 'Record Cabinet',
-      summary: 'Vinyl setup paired with the Recent Music (Last.fm) hook.',
+      summary: 'Vinyl setup paired with the Recent Music (Last.fm) snapshot as of Dec 31, 2026.',
       view: { position: [0.45, 1.5, -0.8], yaw: 0.22, pitch: -0.22 },
     },
     {

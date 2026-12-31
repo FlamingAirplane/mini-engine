@@ -1,6 +1,7 @@
 // Renders the accessible Live Content, Board Games, Job Posters & Room Hotspots drawer.
 // Uses quiet sample/placeholder cards with zero network calls on load and zero invented job history.
 import { PREVIEW_CONFIG } from './config.js';
+import { loadLastfmSnapshot, lastfmPlaceholder } from './lastfm-adapter.js';
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -22,6 +23,8 @@ export function buildLivePanels({ drawerBody, onSelectHotspot }) {
 
   const boardGamesSpot = PREVIEW_CONFIG.hotspots.find((h) => h.id === 'board-games');
   const jobPostersSpot = PREVIEW_CONFIG.hotspots.find((h) => h.id === 'job-posters');
+  const booksSpot = PREVIEW_CONFIG.hotspots.find((h) => h.id === 'books');
+  const recordSpot = PREVIEW_CONFIG.hotspots.find((h) => h.id === 'record-cabinet');
 
   const liveGrid = el('div', { className: 'card-stack' }, [
     // Now Reading (AniList public hook)
@@ -35,18 +38,38 @@ export function buildLivePanels({ drawerBody, onSelectHotspot }) {
       el('p', { className: 'card-note', textContent: PREVIEW_CONFIG.anilist.sample.status }),
     ]),
 
-    // Recent Music (Last.fm public hook)
+    // Books (YAWYR / Manga Scrobbler backup hook — clearly labelled placeholder until export)
+    el('section', { className: 'info-card', 'aria-labelledby': 'card-books-title' }, [
+      el('div', { className: 'card-eyebrow', textContent: PREVIEW_CONFIG.books.eyebrow }),
+      el('h3', { id: 'card-books-title', textContent: PREVIEW_CONFIG.books.placeholderTitle }),
+      el('p', { className: 'card-meta', id: 'card-books-meta', textContent: PREVIEW_CONFIG.books.placeholderMeta }),
+      el('ul', { id: 'card-books-items', className: 'card-list', role: 'list' }),
+      el('p', { className: 'card-note', id: 'card-books-note', textContent: PREVIEW_CONFIG.books.placeholderNote }),
+      booksSpot
+        ? el('button', {
+            type: 'button',
+            className: 'ctrl-btn card-action',
+            textContent: 'Focus Bookshelf',
+            onclick: () => onSelectHotspot?.(booksSpot),
+          })
+        : null,
+    ]),
+
+    // Recent Music (Last.fm public snapshot hook)
     el('section', { className: 'info-card', 'aria-labelledby': 'card-music-title' }, [
       el('div', { className: 'card-eyebrow', textContent: 'Recent Music · Last.fm Hook' }),
-      el('h3', { id: 'card-music-title', textContent: PREVIEW_CONFIG.lastfm.sample.track }),
-      el('p', {
-        className: 'card-meta',
-        textContent: `${PREVIEW_CONFIG.lastfm.sample.artist} — ${PREVIEW_CONFIG.lastfm.sample.album}`,
-      }),
-      el('p', {
-        className: 'card-note',
-        textContent: `Handle: ${PREVIEW_CONFIG.lastfm.username} · ${PREVIEW_CONFIG.lastfm.sample.status}`,
-      }),
+      el('h3', { id: 'card-music-title', textContent: 'Loading Last.fm snapshot…' }),
+      el('p', { className: 'card-meta', id: 'card-music-meta', textContent: '' }),
+      el('ul', { id: 'card-music-items', className: 'card-list', role: 'list' }),
+      el('p', { className: 'card-note', id: 'card-music-note', textContent: '' }),
+      recordSpot
+        ? el('button', {
+            type: 'button',
+            className: 'ctrl-btn card-action',
+            textContent: 'Focus Record Cabinet',
+            onclick: () => onSelectHotspot?.(recordSpot),
+          })
+        : null,
     ]),
 
     // TV / Video slot
@@ -116,4 +139,39 @@ export function buildLivePanels({ drawerBody, onSelectHotspot }) {
   }
 
   drawerBody.append(liveGrid, hotspotHeading, hotspotList);
+
+  (async function refreshCards() {
+    const snap = await loadLastfmSnapshot();
+    const t = document.getElementById('card-music-title');
+    const meta = document.getElementById('card-music-meta');
+    const items = document.getElementById('card-music-items');
+    const note = document.getElementById('card-music-note');
+    if (snap) {
+      const handle = snap.username || PREVIEW_CONFIG.lastfm.username;
+      t.textContent = `Recent Music · ${handle}`;
+      const s = snap.stats || {};
+      meta.textContent = `${s.scrobbles ?? '?'} scrobbles · ${s.artists ?? '?'} artists · snapshot as of ${snap.asOf || PREVIEW_CONFIG.lastfm.snapshotAsOf}`;
+      items.textContent = '';
+      for (const r of snap.recent || []) {
+        const li = document.createElement('li');
+        li.className = 'card-list-item';
+        li.textContent = `${r.track} — ${r.artist}`;
+        items.append(li);
+      }
+      note.textContent = '';
+      const a = document.createElement('a');
+      a.href = snap.profile || PREVIEW_CONFIG.lastfm.profile;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.className = 'card-link';
+      a.textContent = `Profile: ${handle}`;
+      note.append(a);
+    } else {
+      const ph = lastfmPlaceholder();
+      t.textContent = ph.title;
+      meta.textContent = ph.meta;
+      items.textContent = '';
+      note.textContent = ph.note;
+    }
+  })();
 }

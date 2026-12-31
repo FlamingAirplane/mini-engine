@@ -8,12 +8,14 @@
 
 import { PREVIEW_CONFIG } from './config.js';
 import { buildLivePanels } from './live-panels.js';
+import { refreshBooksPanel } from './books-adapter.js';
 
 const LOOK_BUNDLES = [
   './lib/mini-engine.look-light.js',
   './lib/mini-engine.look-picture.js',
   './lib/mini-engine.look-screens.js',
   './lib/mini-engine.audio-effects.js',
+  './lib/mini-engine.models-gltf.js',
 ];
 const RUNTIME_BUNDLE = './lib/mini-engine.runtime.js';
 
@@ -102,6 +104,7 @@ function setupUI() {
     if (panelOpen && document.pointerLockElement) {
       document.exitPointerLock?.();
     }
+    if (panelOpen) refreshBooksPanel();
   }
 
   btnPanel.addEventListener('click', () => setDrawerOpen(!panelOpen));

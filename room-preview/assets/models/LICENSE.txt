@@ -1,0 +1,30 @@
+Vendored 3D Model Licenses — adine.me Room Preview (Phase 3)
+==============================================================
+
+All 3D models in this directory are licensed under Creative Commons Zero
+(CC0 1.0 Universal — Public Domain Dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+They may be used, modified, and distributed for personal, educational, and
+commercial projects without attribution required. Credit to Kenney is
+appreciated but optional.
+
+Packs vendored:
+1. furniture-kit/ — Furniture Kit (2.0)
+   Created/distributed by Kenney (https://www.kenney.nl)
+   Source: https://kenney.nl/assets/furniture-kit
+   Creation date: 20-10-2018
+   License: CC0 1.0 Universal
+
+2. mini-arcade/ — Mini Arcade (1.2)
+   Created/distributed by Kenney (https://www.kenney.nl)
+   Additional credit(s): Fleur Keijsers, Guus Vermeulen
+   Source: https://kenney.nl/assets/mini-arcade
+   Creation date: 22-07-2024
+   License: CC0 1.0 Universal
+
+3. food-kit/ — Food Kit (2.0)
+   Created/distributed by Kenney (https://www.kenney.nl)
+   Source: https://kenney.nl/assets/food-kit
+   Creation date: 26-06-2024
+   License: CC0 1.0 Universal

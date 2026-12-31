@@ -283,6 +283,27 @@ html, body {
   margin-top: 2px;
 }
 
+.card-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.card-list-item {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.9em;
+}
+
+.card-link {
+  color: #9fc3ff;
+  text-decoration: underline;
+}
+
 .poster-slot-copy {
   min-width: 0;
   font-size: 13px;
