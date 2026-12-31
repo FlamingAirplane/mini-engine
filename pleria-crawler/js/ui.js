@@ -85,11 +85,55 @@
         $('end-wave').textContent = String(s.wave);
         $('end-mult').textContent = 'x' + s.peakMultiplier;
       }
+
+      if (!playing) {
+        releasePointerLock();
+        mouseHasLast = false;
+      }
+      if (playing !== lastPlaying) {
+        lastPlaying = playing;
+        mouseHasLast = false;
+      }
     }
+
+    var isTouchDevice = ('ontouchstart' in window) || window.matchMedia('(pointer: coarse)').matches;
+    var rootEl = $('mini-engine-root');
+    var lastPlaying = false;
+    var mouseHasLast = false;
+    var mouseLastX = 0;
+    var mouseLastY = 0;
+
+    function isPointerLocked() {
+      var lockEl = document.pointerLockElement;
+      return Boolean(lockEl && (lockEl === rootEl || rootEl.contains(lockEl)));
+    }
+
+    function requestMouseLock() {
+      if (isTouchDevice || !rootEl || isPointerLocked()) return;
+      var fn = rootEl.requestPointerLock;
+      if (typeof fn !== 'function') return;
+      try {
+        var res = fn.call(rootEl);
+        if (res && typeof res.catch === 'function') res.catch(function () {});
+      } catch (err) {
+        // Pointer lock unavailable or blocked; fallback mouse-move look remains active.
+      }
+    }
+
+    function releasePointerLock() {
+      if (isPointerLocked() && typeof document.exitPointerLock === 'function') {
+        try { document.exitPointerLock(); } catch (err) {}
+      }
+    }
+
+    document.addEventListener('pointerlockchange', function () {
+      mouseHasLast = false;
+    });
 
     // Buttons
     $('enter-btn').addEventListener('click', function () {
       game.start(game.getState().endless);
+      requestMouseLock();
     });
     endlessSwitch.addEventListener('click', function () {
       game.setEndless(!game.getState().endless);
@@ -98,10 +142,22 @@
       game.setPleriaFilter(!game.getState().pleriaFilter);
     });
     $('pause-btn').addEventListener('click', function () { game.togglePause(); });
-    $('resume-btn').addEventListener('click', function () { game.setPaused(false); });
-    $('restart-btn').addEventListener('click', function () { game.restart(); });
-    $('play-again-btn').addEventListener('click', function () { game.start(false); });
-    $('endless-again-btn').addEventListener('click', function () { game.startEndless(); });
+    $('resume-btn').addEventListener('click', function () {
+      game.setPaused(false);
+      requestMouseLock();
+    });
+    $('restart-btn').addEventListener('click', function () {
+      game.restart();
+      requestMouseLock();
+    });
+    $('play-again-btn').addEventListener('click', function () {
+      game.start(false);
+      requestMouseLock();
+    });
+    $('endless-again-btn').addEventListener('click', function () {
+      game.startEndless();
+      requestMouseLock();
+    });
     autoAimBtn.addEventListener('click', function () {
       game.setAutoAim(!game.getState().autoAim);
     });
@@ -156,23 +212,59 @@
     pad.addEventListener('pointerup', releasePad);
     pad.addEventListener('pointercancel', releasePad);
 
-    // Drag-to-look + click-to-attack on the Mini Engine canvas
+    // Desktop: mouse-follow look (pointer lock + non-locked fallback) + click-to-attack.
+    // Touch: keep drag-to-look + tap-to-attack on the Mini Engine canvas.
     var lookPointerId = null;
     var lookLastX = 0;
     var lookLastY = 0;
     var lookMoved = 0;
-    var rootEl = $('mini-engine-root');
+
+    function handleMouseLook(e) {
+      if (game.getState().mode !== 'playing') return;
+      if (e.pointerType === 'touch') return;
+      var dx = 0;
+      var dy = 0;
+      if (isPointerLocked()) {
+        dx = e.movementX || 0;
+        dy = e.movementY || 0;
+        mouseHasLast = false;
+      } else {
+        if (!mouseHasLast) {
+          mouseHasLast = true;
+          mouseLastX = e.clientX;
+          mouseLastY = e.clientY;
+          return;
+        }
+        dx = e.clientX - mouseLastX;
+        dy = e.clientY - mouseLastY;
+        mouseLastX = e.clientX;
+        mouseLastY = e.clientY;
+      }
+      if (dx || dy) game.lookBy(dx, dy);
+    }
+
+    document.addEventListener('mousemove', function (e) {
+      if (isTouchDevice) return;
+      handleMouseLook(e);
+    });
 
     rootEl.addEventListener('pointerdown', function (e) {
       if (game.getState().mode !== 'playing') return;
-      if (lookPointerId !== null) return;
-      lookPointerId = e.pointerId;
-      lookLastX = e.clientX;
-      lookLastY = e.clientY;
-      lookMoved = 0;
-      rootEl.setPointerCapture?.(e.pointerId);
+      if (e.pointerType === 'touch') {
+        if (lookPointerId !== null) return;
+        lookPointerId = e.pointerId;
+        lookLastX = e.clientX;
+        lookLastY = e.clientY;
+        lookMoved = 0;
+        rootEl.setPointerCapture?.(e.pointerId);
+        return;
+      }
+      if (e.button !== 0) return;
+      requestMouseLock();
+      game.attack();
     });
     rootEl.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'touch') return;
       if (e.pointerId !== lookPointerId) return;
       var dx = e.clientX - lookLastX;
       var dy = e.clientY - lookLastY;
@@ -184,7 +276,7 @@
     function releaseLook(e) {
       if (e.pointerId !== lookPointerId) return;
       lookPointerId = null;
-      // Quick tap / click on canvas attacks
+      // Quick tap on canvas attacks
       if (lookMoved < 10 && e.type === 'pointerup') {
         game.attack();
       }
@@ -202,8 +294,12 @@
         return;
       }
       if (e.code === 'Space') {
-        if (game.getState().mode === 'title') game.start(game.getState().endless);
-        else game.attack();
+        if (game.getState().mode === 'title') {
+          game.start(game.getState().endless);
+          requestMouseLock();
+        } else {
+          game.attack();
+        }
         return;
       }
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') {

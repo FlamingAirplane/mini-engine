@@ -411,6 +411,9 @@ html, body {
   .key-hints {
     display: none;
   }
+  .ability-btn .key-badge {
+    display: none;
+  }
   .boss-bar {
     position: fixed;
     left: 14px;
