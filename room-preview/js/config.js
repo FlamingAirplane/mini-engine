@@ -150,14 +150,14 @@ export const PREVIEW_CONFIG = Object.freeze({
     {
       id: 'bookcase',
       label: 'Bookcase',
-      summary: 'Shelves paired with the Now Reading (AniList) hook.',
-      view: { position: [1.5, 1.55, -1.75], yaw: -1.36, pitch: -0.2 },
+      summary: 'Covers of the books on my reading list.',
+      view: { position: [1.55, 1.35, -2.2], yaw: -1.5708, pitch: -0.115 },
     },
     {
       id: 'books',
       label: 'Bookshelf · Books',
-      summary: 'My reading shelf from YAWYR (coming soon).',
-      view: { position: [1.45, 1.5, -1.8], yaw: -1.39, pitch: -0.2 },
+      summary: 'Covers of the books on my reading list.',
+      view: { position: [1.55, 1.35, -2.2], yaw: -1.5708, pitch: -0.115 },
     },
     {
       id: 'board-games',

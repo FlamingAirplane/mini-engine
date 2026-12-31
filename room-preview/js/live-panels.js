@@ -1,6 +1,7 @@
 // Renders the accessible Live Content, Board Games, Job Posters & Room Hotspots drawer.
 // Uses quiet sample/placeholder cards with zero network calls on load and zero invented job history.
 import { PREVIEW_CONFIG } from './config.js';
+import { READING_LIST } from './reading-list-data.js';
 import { loadLastfmSnapshot, lastfmPlaceholder } from './lastfm-adapter.js';
 
 function el(tag, attrs = {}, children = []) {
@@ -36,6 +37,19 @@ export function buildLivePanels({ drawerBody, onSelectHotspot }) {
         textContent: `Chapter ${PREVIEW_CONFIG.anilist.sample.chapter} · Handle: ${PREVIEW_CONFIG.anilist.username}`,
       }),
       el('p', { className: 'card-note', textContent: PREVIEW_CONFIG.anilist.sample.status }),
+    ]),
+
+    // Reading list: the same books whose covers face out on the bookcase.
+    el('section', { className: 'info-card', 'aria-labelledby': 'card-list-title' }, [
+      el('div', { className: 'card-eyebrow', textContent: 'Reading List' }),
+      el('h3', { id: 'card-list-title', textContent: `${READING_LIST.length} books on the bookcase` }),
+      el('ul', { className: 'card-list', role: 'list' }, READING_LIST.map((book) => el('li', {
+        className: 'card-list-item',
+        textContent: `${book.title}${book.author ? `, ${book.author}` : ''}${book.status === 'reading' ? ' · reading now' : ''}`,
+      }))),
+      booksSpot
+        ? el('button', { type: 'button', className: 'ctrl-btn card-action', textContent: 'See the covers', onclick: () => onSelectHotspot?.(booksSpot) })
+        : null,
     ]),
 
     // Books (YAWYR / Manga Scrobbler backup hook — clearly labelled placeholder until export)
