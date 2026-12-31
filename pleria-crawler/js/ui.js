@@ -140,20 +140,25 @@
       }
     }
 
-    var isTouchDevice = ('ontouchstart' in window) || window.matchMedia('(pointer: coarse)').matches;
     var rootEl = $('mini-engine-root');
     var lastPlaying = false;
     var mouseHasLast = false;
     var mouseLastX = 0;
     var mouseLastY = 0;
+    var lastTouchAt = 0;
 
     function isPointerLocked() {
       var lockEl = document.pointerLockElement;
       return Boolean(lockEl && (lockEl === rootEl || rootEl.contains(lockEl)));
     }
 
+    function isTouchOnlyDevice() {
+      if (!window.matchMedia) return false;
+      return window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-hover: hover)').matches;
+    }
+
     function requestMouseLock() {
-      if (isTouchDevice || !rootEl || isPointerLocked()) return;
+      if (isTouchOnlyDevice() || !rootEl || isPointerLocked()) return;
       var fn = rootEl.requestPointerLock;
       if (typeof fn !== 'function') return;
       try {
@@ -279,6 +284,7 @@
     function handleMouseLook(e) {
       if (game.getState().mode !== 'playing') return;
       if (e.pointerType === 'touch') return;
+      if (performance.now() - lastTouchAt < 400) return;
       var dx = 0;
       var dy = 0;
       if (isPointerLocked()) {
@@ -301,13 +307,13 @@
     }
 
     document.addEventListener('mousemove', function (e) {
-      if (isTouchDevice) return;
       handleMouseLook(e);
     });
 
     rootEl.addEventListener('pointerdown', function (e) {
       if (game.getState().mode !== 'playing') return;
       if (e.pointerType === 'touch') {
+        lastTouchAt = performance.now();
         if (lookPointerId !== null) return;
         lookPointerId = e.pointerId;
         lookLastX = e.clientX;
@@ -322,6 +328,7 @@
     });
     rootEl.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'touch') return;
+      lastTouchAt = performance.now();
       if (e.pointerId !== lookPointerId) return;
       var dx = e.clientX - lookLastX;
       var dy = e.clientY - lookLastY;

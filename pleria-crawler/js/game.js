@@ -13,9 +13,9 @@
   var EVADE_SPEED = 13.5;
   var EVADE_TIME = 0.2;
   var EVADE_COOLDOWN = 1.6;
-  var ATTACK_COOLDOWN = 0.34;
-  var ATTACK_RANGE = 3.25;
-  var ATTACK_ARC = 1.05; // radians half-angle (~60 deg each side)
+  var ATTACK_COOLDOWN = 0.32;
+  var ATTACK_RANGE = 3.45;
+  var ATTACK_ARC = 1.08; // radians half-angle (~62 deg each side)
   var COMBO_DECAY = 4.2;
 
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
@@ -295,36 +295,59 @@
     fxGroup.name = 'pleria_fx';
     scene.add(fxGroup);
 
-    function getTplGeo(name) {
+    function getTplGeo(name, fallbackFactory) {
       var obj = scene.getObjectByName(name);
+      var geo = null;
       if (obj) {
         obj.visible = false;
-        if (obj.geometry) return obj.geometry;
+        if (obj.geometry) {
+          geo = obj.geometry;
+        } else if (typeof obj.traverse === 'function') {
+          obj.traverse(function (child) {
+            if (!geo && child && child.isMesh && child.geometry) {
+              geo = child.geometry;
+            }
+          });
+        }
       }
-      return new THREE.PlaneGeometry(1, 1);
+      if (!geo && typeof fallbackFactory === 'function') {
+        geo = fallbackFactory();
+      }
+      return geo;
     }
 
-    var tplCube = getTplGeo('__tpl_cube');
-    var tplCyl = getTplGeo('__tpl_cyl');
-    var tplSphere = getTplGeo('__tpl_sphere');
-    var tplTorus = getTplGeo('__tpl_torus');
+    var tplCube = getTplGeo('__tpl_cube', function () {
+      return typeof THREE.BoxGeometry === 'function' ? new THREE.BoxGeometry(1, 1, 1) : new THREE.CylinderGeometry(0.5, 0.5, 1, 4);
+    });
+    var tplCyl = getTplGeo('__tpl_cyl', function () {
+      return new THREE.CylinderGeometry(0.5, 0.5, 1, 16);
+    });
+    var tplSphere = getTplGeo('__tpl_sphere', function () {
+      return new THREE.SphereGeometry(0.5, 16, 12);
+    });
+    var tplTorus = getTplGeo('__tpl_torus', function () {
+      return new THREE.TorusGeometry(0.5, 0.12, 12, 24);
+    });
 
     // First-person mosaic sword/glaive viewmodel attached to camera
     var weaponPivot = new THREE.Group();
-    var bladeMat = new THREE.MeshStandardMaterial({ color: '#e6b888', roughness: 0.28, metalness: 0.72, emissive: '#5e321a' });
-    var hiltMat = new THREE.MeshStandardMaterial({ color: '#5b4b42', roughness: 0.6, metalness: 0.4 });
+    var bladeMat = new THREE.MeshStandardMaterial({ color: '#efd0a4', roughness: 0.24, metalness: 0.78, emissive: '#6e3b1e' });
+    var hiltMat = new THREE.MeshStandardMaterial({ color: '#5b4b42', roughness: 0.58, metalness: 0.42 });
     var bladeMesh = new THREE.Mesh(tplCube, bladeMat);
-    bladeMesh.scale.set(0.06, 0.76, 0.11);
-    bladeMesh.position.set(0, 0.34, 0);
+    bladeMesh.scale.set(0.075, 0.82, 0.12);
+    bladeMesh.position.set(0, 0.36, 0);
     var guardMesh = new THREE.Mesh(tplCube, hiltMat);
-    guardMesh.scale.set(0.24, 0.05, 0.12);
-    guardMesh.position.set(0, -0.02, 0);
-    var gemMesh = new THREE.Mesh(tplSphere, new THREE.MeshStandardMaterial({ color: '#f5c070', emissive: '#d97a30', roughness: 0.2 }));
-    gemMesh.scale.set(0.055, 0.055, 0.055);
+    guardMesh.scale.set(0.28, 0.055, 0.13);
+    guardMesh.position.set(0, -0.03, 0);
+    var gripMesh = new THREE.Mesh(tplCyl, hiltMat);
+    gripMesh.scale.set(0.07, 0.22, 0.07);
+    gripMesh.position.set(0, -0.15, 0);
+    var gemMesh = new THREE.Mesh(tplSphere, new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#d97a30', roughness: 0.18 }));
+    gemMesh.scale.set(0.09, 0.09, 0.09);
     gemMesh.position.set(0, 0.04, 0.05);
-    weaponPivot.add(bladeMesh, guardMesh, gemMesh);
-    weaponPivot.position.set(0.56, -0.58, -0.78);
-    weaponPivot.rotation.set(-0.62, 0.35, 0.28);
+    weaponPivot.add(bladeMesh, guardMesh, gripMesh, gemMesh);
+    weaponPivot.position.set(0.56, -0.56, -0.78);
+    weaponPivot.rotation.set(-0.58, 0.34, 0.26);
     camera.add(weaponPivot);
     if (!camera.parent) scene.add(camera);
 
@@ -740,17 +763,19 @@
 
       if (isBoss) {
         var bBody = new THREE.Mesh(bossBodyGeo, bodyMat);
-        bBody.scale.set(2.1, 2.55, 2.1);
+        bBody.name = 'enemy_body';
+        bBody.scale.set(1.5, 2.55, 1.5);
         bBody.position.y = 1.28;
         var bHead = new THREE.Mesh(headGeo, accentMat);
-        bHead.scale.set(0.62, 0.62, 0.62);
+        bHead.name = 'enemy_head';
+        bHead.scale.set(0.88, 0.88, 0.88);
         bHead.position.y = 2.95;
         var bEye = new THREE.Mesh(visorGeo, eyeMat);
-        bEye.scale.set(0.78, 0.18, 0.22);
-        bEye.position.set(0, 2.95, 0.54);
+        bEye.scale.set(0.76, 0.18, 0.22);
+        bEye.position.set(0, 2.95, 0.44);
         var halo = new THREE.Mesh(bossHaloGeo, accentMat);
-        halo.scale.set(3.4, 3.4, 1.4);
-        halo.position.set(0, 2.55, -0.35);
+        halo.scale.set(2.3, 2.3, 1.2);
+        halo.position.set(0, 2.6, -0.38);
         var ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: '#d98a4e', side: THREE.DoubleSide, transparent: true, opacity: 0.35 }));
         ring.position.y = 0.05;
         ring.scale.set(1.5, 1.5, 1.5);
@@ -759,21 +784,23 @@
       }
 
       var body = new THREE.Mesh(bodyGeo, bodyMat);
-      body.scale.set(0.95, 1.55, 0.72);
+      body.name = 'enemy_body';
+      body.scale.set(0.95, 1.55, 0.68);
       body.position.y = 0.92;
       var head = new THREE.Mesh(headGeo, accentMat);
-      head.scale.set(0.42, 0.42, 0.42);
+      head.name = 'enemy_head';
+      head.scale.set(0.62, 0.62, 0.62);
       head.position.y = 2.02;
       var eye = new THREE.Mesh(visorGeo, eyeMat);
-      eye.scale.set(0.56, 0.12, 0.16);
-      eye.position.set(0, 2.02, 0.36);
+      eye.scale.set(0.56, 0.13, 0.18);
+      eye.position.set(0, 2.02, 0.28);
       var shL = new THREE.Mesh(shardGeo, accentMat);
-      shL.scale.set(0.26, 0.7, 0.26);
-      shL.position.set(-0.72, 1.45, 0);
+      shL.scale.set(0.28, 0.72, 0.28);
+      shL.position.set(-0.7, 1.45, 0);
       shL.rotation.z = 0.25;
       var shR = new THREE.Mesh(shardGeo, accentMat);
-      shR.scale.set(0.26, 0.7, 0.26);
-      shR.position.set(0.72, 1.45, 0);
+      shR.scale.set(0.28, 0.72, 0.28);
+      shR.position.set(0.7, 1.45, 0);
       shR.rotation.z = -0.25;
       var sRing = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: '#b56e54', side: THREE.DoubleSide, transparent: true, opacity: 0.24 }));
       sRing.position.y = 0.05;
@@ -994,17 +1021,17 @@
 
         hitCount++;
         e.hp -= 26;
-        e.flash = 0.14;
+        e.flash = 0.18;
         var nx = dist > 0.001 ? ex / dist : fwdX;
         var nz = dist > 0.001 ? ez / dist : fwdZ;
-        var kb = e.isBoss ? 2.2 : 4.8;
+        var kb = e.isBoss ? 2.6 : 5.2;
         e.vx += nx * kb;
         e.vz += nz * kb;
-        spawnBurst(e.x, e.isBoss ? 1.8 : 1.25, e.z, '#f5c97b', e.isBoss ? 7 : 4);
+        spawnBurst(e.x, e.isBoss ? 1.85 : 1.3, e.z, '#ffda88', e.isBoss ? 10 : 6);
 
         if (e.hp <= 0) {
           killedCount++;
-          spawnBurst(e.x, 1.35, e.z, e.isBoss ? '#e69468' : '#c9876e', e.isBoss ? 14 : 8);
+          spawnBurst(e.x, 1.35, e.z, e.isBoss ? '#e69468' : '#c9876e', e.isBoss ? 18 : 10);
           enemyGroup.remove(e.group);
           enemies.splice(i, 1);
           state.slain += 1;
@@ -1017,10 +1044,10 @@
 
       if (killedCount > 0) {
         audio.kill();
-        player.shake = Math.max(player.shake, 0.16);
+        player.shake = Math.max(player.shake, 0.19);
       } else if (hitCount > 0) {
         audio.hit();
-        player.shake = Math.max(player.shake, 0.09);
+        player.shake = Math.max(player.shake, 0.12);
       }
 
       syncBossAndCount();
@@ -1116,11 +1143,13 @@
         player.swingTimer = Math.max(0, player.swingTimer - dt);
         var p = 1 - player.swingTimer / 0.24;
         var arc = Math.sin(p * Math.PI);
-        weaponPivot.position.set(0.56 - arc * 0.62, -0.52 + arc * 0.22, -0.78 - arc * 0.3);
-        weaponPivot.rotation.set(-0.62 - arc * 0.65, 0.35 + arc * 1.15, 0.28 + arc * 0.85);
+        bladeMat.emissive.setHex(arc > 0.35 ? 0xbd6e2c : 0x6e3b1e);
+        weaponPivot.position.set(0.56 - arc * 0.72, -0.5 + arc * 0.24, -0.78 - arc * 0.34);
+        weaponPivot.rotation.set(-0.58 - arc * 0.7, 0.34 + arc * 1.25, 0.26 + arc * 0.92);
       } else {
-        weaponPivot.position.set(0.56, -0.58, -0.78);
-        weaponPivot.rotation.set(-0.62, 0.35, 0.28);
+        bladeMat.emissive.setHex(0x6e3b1e);
+        weaponPivot.position.set(0.56, -0.56, -0.78);
+        weaponPivot.rotation.set(-0.58, 0.34, 0.26);
       }
 
       var now = performance.now() * 0.001;
@@ -1189,14 +1218,15 @@
           }
           if (e.flash > 0) {
             e.flash -= dt;
-            e.bodyMat.emissive.setHex(0xd99a4a);
+            e.bodyMat.emissive.setHex(0xffc966);
           } else {
             e.bodyMat.emissive.setHex(0x120d0c);
           }
         }
 
-        e.vx *= Math.max(0, 1 - dt * 6);
-        e.vz *= Math.max(0, 1 - dt * 6);
+        var damp = Math.exp(-6.5 * dt);
+        e.vx *= damp;
+        e.vz *= damp;
         var er = resolveCircleCollision(e.x, e.z, e.radius);
         e.x = er[0];
         e.z = er[1];
@@ -1317,6 +1347,22 @@
       closeLore: closeLore,
       getSystemStatus: getSystemStatus,
       getPerfStats: getPerfStats,
+      getMeshAudit: function () {
+        var firstEnemy = enemies[0] ? enemies[0].group : null;
+        var eBody = firstEnemy ? firstEnemy.getObjectByName('enemy_body') : null;
+        var eHead = firstEnemy ? firstEnemy.getObjectByName('enemy_head') : null;
+        return {
+          tplCube: tplCube?.type || null,
+          tplCyl: tplCyl?.type || null,
+          tplSphere: tplSphere?.type || null,
+          tplTorus: tplTorus?.type || null,
+          swordBlade: bladeMesh.geometry?.type || null,
+          swordGuard: guardMesh.geometry?.type || null,
+          enemyBody: eBody?.geometry?.type || null,
+          enemyHead: eHead?.geometry?.type || null,
+          enemyCount: enemies.length,
+        };
+      },
       setKey: setKey,
       setTouchMove: setTouchMove,
       lookBy: lookBy,

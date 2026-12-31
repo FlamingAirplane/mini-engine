@@ -477,7 +477,7 @@
       environment: { asset: 'night_env', show: true, light: 0.45 },
       look: { tone: 'film', vignette: 0.25, bloom: 0.2, bloomFrom: 0.85 },
       audio: { limiter: true, rays: true, raysQuality: 'low', bassMono: { enabled: true, crossover: 100 } },
-      walk: { enabled: true, speed: 5.4, eye: 1.65 },
+      walk: { enabled: false, speed: 5.4, eye: 1.65 },
       screen: { fit: 'fill', fullscreen: false, turnNotice: false },
       camera: { position: [0, 1.65, 6.2], target: [0, 1.9, -4], fov: 66 },
     },
@@ -571,11 +571,32 @@
         },
       },
       {
+        id: 'sanctum_relic_pedestal',
+        name: 'Relic pedestal',
+        transform: { position: [2.4, 0.45, -2.5], scale: [0.95, 0.9, 0.95] },
+        components: {
+          mesh: { primitive: 'cylinder' },
+          material: { color: '#6b5346', texture: 'crypt_pillar', roughness: 0.72, metalness: 0.14, acoustic: 'stone' },
+          collider: { shape: 'cylinder' },
+          rigidbody: { type: 'static' },
+        },
+      },
+      {
+        id: 'sanctum_relic_cap',
+        name: 'Relic pedestal cap',
+        transform: { position: [2.4, 0.94, -2.5], scale: [1.15, 0.12, 1.15] },
+        components: {
+          mesh: { primitive: 'cylinder' },
+          material: { color: '#b88b52', roughness: 0.4, metalness: 0.55 },
+        },
+      },
+      {
         id: 'sanctum_relic',
         name: 'Sanctum relic',
-        transform: { position: [1.6, 1.35, -2.2], scale: [0.46, 0.46, 0.46] },
+        transform: { position: [2.4, 1.4, -2.5], scale: [0.36, 0.36, 0.36] },
         components: {
           mesh: { model: 'relic_cube' },
+          material: { color: '#e6b274', roughness: 0.28, metalness: 0.68, emissive: '#7a451f' },
           animator: { defaultClip: 'Square', autoplay: true, loop: true },
           script: { src: 'sanctum_controller' },
           audio: {
