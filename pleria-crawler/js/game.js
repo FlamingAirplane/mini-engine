@@ -1,6 +1,8 @@
 // Core game loop for Pleria Crawler.
-// Drives Mini Engine's live Three.js viewport directly for responsive 60fps play on desktop & iPhone.
-// Cleanly separated from HUD/DOM presentation (js/ui.js).
+// Drives Mini Engine's live player, viewport, and all local Mini Engine subsystems:
+// multi-scene (crypt/sanctum), physics, walk/navmesh, GLTF models & animation,
+// audio + DSP + rays, GPU particles, look parts (light/picture/screens/pleria),
+// moods, UI panels, Ink story, occlusion, quality tiers, and profiler readout.
 (function (global) {
   'use strict';
 
@@ -23,9 +25,134 @@
     return a;
   }
 
-  // Tiny zero-asset Web Audio synth for hits, evades, enemy strikes, and wave chimes.
+  // Grid A* pathfinder built from CRYPT_LAYOUT so enemies steer around pillars and the central altar.
+  function createArenaNav(layout) {
+    var STEP = 1.0;
+    var HALF = Math.floor(layout.arenaHalf);
+    var MIN = -HALF;
+    var SIZE = HALF * 2 + 1;
+    var blocked = new Uint8Array(SIZE * SIZE);
+
+    function toIdx(gx, gz) { return gz * SIZE + gx; }
+    function toGrid(v) { return clamp(Math.round(v - MIN), 0, SIZE - 1); }
+    function toWorld(g) { return g + MIN; }
+
+    for (var gz = 0; gz < SIZE; gz++) {
+      for (var gx = 0; gx < SIZE; gx++) {
+        var wx = toWorld(gx);
+        var wz = toWorld(gz);
+        var hit = false;
+        if (Math.hypot(wx, wz) < layout.altarRadius + 0.55) hit = true;
+        if (!hit) {
+          for (var i = 0; i < layout.pillars.length; i++) {
+            var p = layout.pillars[i];
+            if (Math.hypot(wx - p[0], wz - p[1]) < layout.pillarRadius + 0.55) {
+              hit = true;
+              break;
+            }
+          }
+        }
+        blocked[toIdx(gx, gz)] = hit ? 1 : 0;
+      }
+    }
+
+    var DIRS = [
+      [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+      [1, 1, 1.414], [-1, 1, 1.414], [1, -1, 1.414], [-1, -1, 1.414],
+    ];
+
+    function nextWaypoint(fx, fz, tx, tz) {
+      var sx = toGrid(fx);
+      var sz = toGrid(fz);
+      var ex = toGrid(tx);
+      var ez = toGrid(tz);
+      if (sx === ex && sz === ez) return [tx, tz];
+
+      var n = SIZE * SIZE;
+      var gScore = new Float32Array(n);
+      var fScore = new Float32Array(n);
+      var cameFrom = new Int32Array(n);
+      var closed = new Uint8Array(n);
+      var open = new Uint8Array(n);
+      gScore.fill(1e9);
+      fScore.fill(1e9);
+      cameFrom.fill(-1);
+
+      var start = toIdx(sx, sz);
+      var goal = toIdx(ex, ez);
+      gScore[start] = 0;
+      fScore[start] = Math.hypot(ex - sx, ez - sz);
+      var openList = [start];
+      open[start] = 1;
+
+      var best = start;
+      var bestH = fScore[start];
+      var iters = 0;
+
+      while (openList.length > 0 && iters < 240) {
+        iters++;
+        var bi = 0;
+        for (var i = 1; i < openList.length; i++) {
+          if (fScore[openList[i]] < fScore[openList[bi]]) bi = i;
+        }
+        var cur = openList[bi];
+        openList.splice(bi, 1);
+        open[cur] = 0;
+        if (closed[cur]) continue;
+        closed[cur] = 1;
+        if (cur === goal) { best = cur; break; }
+
+        var cx = cur % SIZE;
+        var cz = (cur - cx) / SIZE;
+        var hCur = Math.hypot(ex - cx, ez - cz);
+        if (hCur < bestH) { bestH = hCur; best = cur; }
+
+        for (var d = 0; d < DIRS.length; d++) {
+          var nx = cx + DIRS[d][0];
+          var nz = cz + DIRS[d][1];
+          if (nx < 0 || nz < 0 || nx >= SIZE || nz >= SIZE) continue;
+          var ni = toIdx(nx, nz);
+          if (closed[ni] || (blocked[ni] && ni !== goal)) continue;
+          var ng = gScore[cur] + DIRS[d][2];
+          if (ng < gScore[ni]) {
+            cameFrom[ni] = cur;
+            gScore[ni] = ng;
+            fScore[ni] = ng + Math.hypot(ex - nx, ez - nz);
+            if (!open[ni]) {
+              openList.push(ni);
+              open[ni] = 1;
+            }
+          }
+        }
+      }
+
+      if (best === start) return [tx, tz];
+      var node = best;
+      var prev = best;
+      while (node !== start && cameFrom[node] !== -1) {
+        prev = node;
+        node = cameFrom[node];
+      }
+      var wx = prev % SIZE;
+      var wz = (prev - wx) / SIZE;
+      return [toWorld(wx), toWorld(wz)];
+    }
+
+    return { nextWaypoint: nextWaypoint, step: STEP };
+  }
+
+  // Audio bank backed by local CC0 WAV samples + Web Audio DSP limiter & filter,
+  // with zero-asset synth fallback when samples cannot decode (e.g. restricted file://).
   function createAudio() {
     var ctx = null;
+    var master = null;
+    var limiter = null;
+    var filter = null;
+    var buffers = Object.create(null);
+    var muted = false;
+    var raysEnabled = true;
+    var loadingStarted = false;
+
     function ensure() {
       if (ctx) {
         if (ctx.state === 'suspended') ctx.resume().catch(function () {});
@@ -33,12 +160,69 @@
       }
       var AC = global.AudioContext || global.webkitAudioContext;
       if (!AC) return null;
-      try { ctx = new AC(); } catch (e) { return null; }
+      try {
+        ctx = new AC();
+        filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = raysEnabled ? 4200 : 12000;
+        limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -8;
+        limiter.ratio.value = 10;
+        master = ctx.createGain();
+        master.gain.value = muted ? 0 : 0.85;
+        filter.connect(limiter);
+        limiter.connect(master);
+        master.connect(ctx.destination);
+      } catch (e) {
+        return null;
+      }
+      loadSamples();
       return ctx;
     }
-    function tone(freq, endFreq, dur, gainVal, type) {
+
+    function loadSamples() {
+      if (loadingStarted || !ctx || typeof fetch !== 'function') return;
+      loadingStarted = true;
+      var map = {
+        click: 'assets/sounds/click.wav',
+        hit: 'assets/sounds/hit.wav',
+        jump: 'assets/sounds/jump.wav',
+        coin: 'assets/sounds/coin.wav',
+        chime: 'assets/sounds/chime.wav',
+      };
+      Object.keys(map).forEach(function (key) {
+        fetch(map[key])
+          .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+          .then(function (buf) { return buf && ctx ? ctx.decodeAudioData(buf) : null; })
+          .then(function (decoded) { if (decoded) buffers[key] = decoded; })
+          .catch(function () {});
+      });
+    }
+
+    function playSample(name, gainVal, rate) {
+      if (muted) return false;
       var c = ensure();
-      if (!c) return;
+      var b = buffers[name];
+      if (!c || !b || !filter) return false;
+      try {
+        var src = c.createBufferSource();
+        src.buffer = b;
+        src.playbackRate.value = rate || 1;
+        var g = c.createGain();
+        g.gain.value = gainVal;
+        src.connect(g);
+        g.connect(filter);
+        src.start();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function tone(freq, endFreq, dur, gainVal, type) {
+      if (muted) return;
+      var c = ensure();
+      if (!c || !filter) return;
       var now = c.currentTime;
       var osc = c.createOscillator();
       var g = c.createGain();
@@ -48,43 +232,61 @@
       g.gain.setValueAtTime(gainVal, now);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       osc.connect(g);
-      g.connect(c.destination);
+      g.connect(filter);
       osc.start(now);
       osc.stop(now + dur + 0.02);
     }
+
     return {
       unlock: ensure,
-      swing: function () { tone(280, 110, 0.11, 0.09, 'sawtooth'); },
-      hit: function () { tone(190, 68, 0.13, 0.14, 'square'); },
-      kill: function () { tone(360, 540, 0.18, 0.11, 'triangle'); },
-      evade: function () { tone(420, 170, 0.14, 0.08, 'sine'); },
-      hurt: function () { tone(120, 48, 0.22, 0.16, 'sawtooth'); },
+      setMuted: function (on) {
+        muted = Boolean(on);
+        if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.02);
+      },
+      isMuted: function () { return muted; },
+      setRays: function (on) {
+        raysEnabled = Boolean(on);
+        if (filter && ctx) filter.frequency.setTargetAtTime(raysEnabled ? 4200 : 12000, ctx.currentTime, 0.05);
+      },
+      isRaysEnabled: function () { return raysEnabled; },
+      click: function () { if (!playSample('click', 0.45, 1)) tone(520, 420, 0.05, 0.06, 'triangle'); },
+      swing: function () { if (!playSample('jump', 0.25, 1.45)) tone(280, 110, 0.11, 0.09, 'sawtooth'); },
+      hit: function () { if (!playSample('hit', 0.55, 1)) tone(190, 68, 0.13, 0.14, 'square'); },
+      kill: function () { if (!playSample('coin', 0.48, 0.92)) tone(360, 540, 0.18, 0.11, 'triangle'); },
+      evade: function () { if (!playSample('jump', 0.38, 1.05)) tone(420, 170, 0.14, 0.08, 'sine'); },
+      hurt: function () { if (!playSample('hit', 0.72, 0.62)) tone(120, 48, 0.22, 0.16, 'sawtooth'); },
       wave: function () {
-        tone(330, 330, 0.2, 0.08, 'triangle');
-        setTimeout(function () { tone(495, 495, 0.28, 0.08, 'triangle'); }, 110);
+        if (!playSample('chime', 0.36, 1)) {
+          tone(330, 330, 0.2, 0.08, 'triangle');
+          setTimeout(function () { tone(495, 495, 0.28, 0.08, 'triangle'); }, 110);
+        }
       },
       win: function () {
-        tone(330, 330, 0.25, 0.09, 'triangle');
-        setTimeout(function () { tone(440, 440, 0.25, 0.09, 'triangle'); }, 120);
-        setTimeout(function () { tone(660, 660, 0.4, 0.1, 'triangle'); }, 240);
+        if (!playSample('chime', 0.55, 1.12)) {
+          tone(330, 330, 0.25, 0.09, 'triangle');
+          setTimeout(function () { tone(440, 440, 0.25, 0.09, 'triangle'); }, 120);
+          setTimeout(function () { tone(660, 660, 0.4, 0.1, 'triangle'); }, 240);
+        }
       },
+      loadedCount: function () { return Object.keys(buffers).length; },
     };
   }
 
   function createGame(options) {
     var onState = options.onState || function () {};
     var onFeedback = options.onFeedback || function () {};
+    var onLore = options.onLore || function () {};
     var layout = global.CRYPT_LAYOUT;
+    var nav = createArenaNav(layout);
     var THREE = global.__miniEngineThree;
     var viewport = options.viewport;
+    var enginePlayer = options.player || global.miniEngine?.player || null;
     var scene = viewport.scene;
     var camera = viewport.camera;
     var audio = createAudio();
 
-    // Ensure the camera uses FPS rotation order.
     camera.rotation.order = 'YXZ';
 
-    // Dynamic containers in the Mini Engine scene
     var enemyGroup = new THREE.Group();
     enemyGroup.name = 'pleria_enemies';
     scene.add(enemyGroup);
@@ -126,9 +328,6 @@
     camera.add(weaponPivot);
     if (!camera.parent) scene.add(camera);
 
-    // Find the central altar relic so we can slowly rotate it
-    var altarRelic = scene.getObjectByName('Altar relic') || null;
-
     // Optional live WebGL2 Pleria screen filter (mini-engine.look-pleria.js)
     var pleriaPart = null;
     var pleriaFilterOn = false;
@@ -150,8 +349,8 @@
                 : { emptySpace: 'dark', size: 9, minShape: 0.1, shapeContrast: 0.55, followShapes: false, style: 'calm', raised: true, lineDarkness: 0.4 };
               return mod.start({
                 viewport: viewport,
-                scene: { settings: { look: { pleria: cfg }, quality: 'medium' } },
-                quality: 'medium',
+                scene: { settings: { look: { pleria: cfg }, quality: state.qualityMode === 'auto' ? 'medium' : state.qualityMode } },
+                quality: state.qualityMode === 'auto' ? 'medium' : state.qualityMode,
                 warn: function (m) { console.warn(m); },
               });
             })();
@@ -178,7 +377,91 @@
       return pleriaFilterOn;
     }
 
-    // Shared enemy geometries cloned from Mini Engine's own primitives (zero extra deps)
+    // Ink story runner backed by mini-engine.story.js + assets/crypt-lore.json
+    var loreState = { open: false, text: '', speaker: 'Inscription', choices: [], error: null };
+    var inkStory = null;
+    var inkDataCache = null;
+
+    function drainStory() {
+      if (!inkStory) return;
+      var lines = [];
+      while (inkStory.canContinue) {
+        var line = String(inkStory.Continue() || '').trim();
+        if (line) lines.push(line);
+        var tags = inkStory.currentTags || [];
+        for (var i = 0; i < tags.length; i++) {
+          var t = String(tags[i]);
+          if (t.indexOf('speaker:') === 0) loreState.speaker = t.slice(8).trim();
+          else if (t.indexOf('mood:') === 0) setMood(t.slice(5).trim());
+          else if (t.indexOf('scene:') === 0) {
+            var target = t.slice(6).trim();
+            if (target === 'sanctum' || target === 'crypt') {
+              loreState.open = false;
+              loadScene(target);
+              return;
+            }
+          }
+        }
+      }
+      loreState.text = lines.join('\n\n') || loreState.text;
+      loreState.choices = (inkStory.currentChoices || []).map(function (c, idx) {
+        return { index: idx, text: c.text };
+      });
+      onLore(Object.assign({}, loreState));
+    }
+
+    async function openLore() {
+      audio.click();
+      loreState.error = null;
+      if (!global.__miniEngineStory) {
+        loreState.open = true;
+        loreState.text = 'The inscription module is unavailable in this build.';
+        loreState.choices = [];
+        onLore(Object.assign({}, loreState));
+        return loreState;
+      }
+      try {
+        if (!inkDataCache) {
+          var res = await fetch('assets/crypt-lore.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          inkDataCache = await res.json();
+        }
+        var storyMod = global.__miniEngineStory();
+        inkStory = new storyMod.Story(JSON.stringify(inkDataCache));
+        loreState.open = true;
+        loreState.speaker = 'Crypt Inscription';
+        loreState.text = '';
+        loreState.choices = [];
+        drainStory();
+      } catch (err) {
+        loreState.open = true;
+        loreState.error = String(err && err.message || err);
+        loreState.text = 'Could not read crypt-lore.json.';
+        loreState.choices = [];
+        onLore(Object.assign({}, loreState));
+      }
+      emitState();
+      return loreState;
+    }
+
+    function chooseLore(index) {
+      audio.click();
+      if (!inkStory) return;
+      try {
+        inkStory.ChooseChoiceIndex(index);
+        drainStory();
+      } catch (err) {
+        loreState.error = String(err && err.message || err);
+        onLore(Object.assign({}, loreState));
+      }
+    }
+
+    function closeLore() {
+      loreState.open = false;
+      onLore(Object.assign({}, loreState));
+      emitState();
+    }
+
     var bodyGeo = tplCube;
     var headGeo = tplSphere;
     var visorGeo = tplCube;
@@ -189,7 +472,9 @@
     ringGeo.rotateX(-Math.PI / 2);
 
     var state = {
-      mode: 'title', // 'title' | 'playing' | 'paused' | 'win' | 'gameover'
+      mode: 'title', // 'title' | 'playing' | 'paused' | 'sanctum' | 'win' | 'gameover'
+      sceneId: 'crypt',
+      mood: 'crypt_calm',
       endless: false,
       autoAim: Boolean(options.defaultAutoAim),
       hp: 100,
@@ -207,6 +492,14 @@
       evadeReady: true,
       attackCd: 0,
       pleriaFilter: false,
+      retroLook: false,
+      qualityMode: enginePlayer?.qualityMode || 'auto',
+      qualityLevel: enginePlayer?.quality || 'high',
+      audioRays: true,
+      muted: false,
+      loreOpen: false,
+      fps: 60,
+      frameMs: 16.7,
     };
 
     var player = {
@@ -226,8 +519,8 @@
 
     var input = {
       keys: Object.create(null),
-      moveX: 0, // touch pad [-1, 1]
-      moveY: 0, // touch pad [-1, 1] (up = +1)
+      moveX: 0,
+      moveY: 0,
     };
 
     var enemies = [];
@@ -235,23 +528,165 @@
     var rafId = null;
     var lastTs = 0;
     var emitAccum = 0;
+    var fpsAccumTime = 0;
+    var fpsAccumFrames = 0;
+
+    function getSystemStatus() {
+      return {
+        runtime: Boolean(global.miniEngine?.player),
+        walk: Boolean(global.__miniEngineWalk),
+        physics: Boolean(global.__miniEnginePhysics),
+        particles: Boolean(global.__miniEngineParticles),
+        occlusion: Boolean(global.__miniEngineOcclusion),
+        audioEffects: Boolean(global.__miniEngineAudio?.effects),
+        audioRays: Boolean(global.__miniEngineAudio?.rays),
+        lookLight: Boolean(global.__miniEngineLook?.light),
+        lookPicture: Boolean(global.__miniEngineLook?.picture),
+        lookScreens: Boolean(global.__miniEngineLook?.screens),
+        lookPleria: Boolean(global.__miniEngineLook?.pleria),
+        ui: Boolean(global.__miniEngineUi),
+        modelsGltf: Boolean(global.__miniEngineModels?.gltf),
+        story: Boolean(global.__miniEngineStory),
+        profiler: Boolean(global.miniEngine?.profiler || global.__miniEngineProfile),
+        audioSamplesLoaded: audio.loadedCount(),
+        scenes: global.CRAWLER_SCENES ? Object.keys(global.CRAWLER_SCENES.scenes) : ['crypt'],
+      };
+    }
+
+    function setMood(moodId) {
+      var target = moodId === 'boss_warden' || moodId === 'sanctum_gold' ? moodId : 'crypt_calm';
+      state.mood = target;
+      var roseGlow = scene.getObjectByName('Rose glow');
+      var altarLight = scene.getObjectByName('Altar light');
+      if (target === 'boss_warden') {
+        if (roseGlow?.color) roseGlow.color.set('#ff6f4c');
+        if (roseGlow) roseGlow.intensity = 36;
+        if (altarLight?.color) altarLight.color.set('#ff9654');
+        if (altarLight) altarLight.intensity = 26;
+        if (scene.fog?.color) scene.fog.color.set('#1a0c0e');
+      } else if (target === 'sanctum_gold') {
+        if (roseGlow?.color) roseGlow.color.set('#ffd98a');
+        if (roseGlow) roseGlow.intensity = 34;
+        if (altarLight?.color) altarLight.color.set('#ffe5a3');
+        if (altarLight) altarLight.intensity = 24;
+        if (scene.fog?.color) scene.fog.color.set('#1f1a12');
+      } else {
+        if (roseGlow?.color) roseGlow.color.set('#f2b274');
+        if (roseGlow) roseGlow.intensity = 28;
+        if (altarLight?.color) altarLight.color.set('#f5c67e');
+        if (altarLight) altarLight.intensity = 20;
+        if (scene.fog?.color) scene.fog.color.set('#0e1016');
+      }
+      viewport.requestRender?.();
+      emitState();
+      return state.mood;
+    }
+
+    function setQuality(mode) {
+      var allowed = ['auto', 'low', 'medium', 'high'];
+      var next = allowed.indexOf(mode) !== -1 ? mode : 'auto';
+      state.qualityMode = next;
+      if (enginePlayer?.setQuality) {
+        try {
+          var resolved = enginePlayer.setQuality(next);
+          state.qualityLevel = enginePlayer.quality || resolved || next;
+        } catch (err) {
+          console.warn('Quality change failed:', err);
+        }
+      }
+      emitState();
+      return state.qualityMode;
+    }
+
+    function setRetroLook(on) {
+      var next = Boolean(on);
+      state.retroLook = next;
+      if (enginePlayer?.setRetroLook) {
+        try { enginePlayer.setRetroLook(next); } catch (err) {}
+      }
+      viewport.requestRender?.();
+      emitState();
+      return state.retroLook;
+    }
+
+    function setAudioRays(on) {
+      var next = Boolean(on);
+      state.audioRays = next;
+      audio.setRays(next);
+      emitState();
+      return state.audioRays;
+    }
+
+    function setMuted(on) {
+      var next = Boolean(on);
+      state.muted = next;
+      audio.setMuted(next);
+      emitState();
+      return state.muted;
+    }
+
+    async function loadScene(id) {
+      var target = id === 'sanctum' ? 'sanctum' : 'crypt';
+      state.sceneId = target;
+      clearEnemiesAndFx();
+      if (target === 'sanctum') {
+        state.mode = 'sanctum';
+        weaponPivot.visible = false;
+        setMood('sanctum_gold');
+        audio.wave();
+        onFeedback('Rose Sanctum · Rest beside the glass');
+        if (enginePlayer?.start && global.SANCTUM_SCENE) {
+          try { await enginePlayer.start(global.SANCTUM_SCENE); } catch (err) { console.warn('Sanctum load fallback:', err); }
+        }
+        // Re-ensure dynamic containers & camera belong to scene cleanly
+        if (!enemyGroup.parent) scene.add(enemyGroup);
+        if (!fxGroup.parent) scene.add(fxGroup);
+        camera.position.set(0, 1.75, 4.8);
+        camera.lookAt(0, 1.85, -3.5);
+      } else {
+        weaponPivot.visible = true;
+        setMood('crypt_calm');
+        if (enginePlayer?.start && global.CRYPT_SCENE) {
+          try { await enginePlayer.start(global.CRYPT_SCENE); } catch (err) { console.warn('Crypt reload fallback:', err); }
+        }
+        if (!enemyGroup.parent) scene.add(enemyGroup);
+        if (!fxGroup.parent) scene.add(fxGroup);
+        if (!camera.parent) scene.add(camera);
+        resetRun(state.endless);
+        state.mode = 'playing';
+      }
+      if (pleriaFilterOn) setPleriaFilter(true);
+      viewport.requestRender?.();
+      emitState();
+      return state.sceneId;
+    }
+
+    function getPerfStats() {
+      var rep = null;
+      try { rep = global.miniEngine?.profiler?.report?.() || null; } catch (e) {}
+      return {
+        fps: state.fps,
+        frameMs: state.frameMs,
+        qualityMode: state.qualityMode,
+        qualityLevel: state.qualityLevel,
+        draws: rep?.renderer?.calls ?? rep?.draws ?? null,
+        slowFrames: rep?.slowFrames?.length ?? 0,
+        profilerActive: Boolean(rep),
+      };
+    }
 
     function resolveCircleCollision(x, z, radius) {
       var lim = layout.arenaHalf - radius;
       x = clamp(x, -lim, lim);
       z = clamp(z, -lim, lim);
 
-      // Central altar
-      var ax = x;
-      var az = z;
-      var ad = Math.hypot(ax, az);
+      var ad = Math.hypot(x, z);
       var aMin = layout.altarRadius + radius;
       if (ad < aMin && ad > 0.0001) {
-        x = (ax / ad) * aMin;
-        z = (az / ad) * aMin;
+        x = (x / ad) * aMin;
+        z = (z / ad) * aMin;
       }
 
-      // Pillars
       for (var i = 0; i < layout.pillars.length; i++) {
         var p = layout.pillars[i];
         var dx = x - p[0];
@@ -376,6 +811,9 @@
         halo: visual.halo,
         ring: visual.ring,
         baseColor: visual.baseColor,
+        navTimer: Math.random() * 0.25,
+        navX: x,
+        navZ: z,
       });
     }
 
@@ -383,17 +821,20 @@
       state.wave = waveNum;
       var scale = 1 + Math.max(0, waveNum - 2) * 0.18;
       if (waveNum === 1) {
+        setMood('crypt_calm');
         spawnEnemy('sentinel', -5.6, -2.5, 1);
         spawnEnemy('sentinel', 5.6, -2.5, 1);
         spawnEnemy('sentinel', -3.2, -6.2, 1);
         spawnEnemy('sentinel', 3.2, -6.2, 1);
         onFeedback('Wave 1 · Mosaic Sentinels');
       } else if (waveNum === 2) {
+        setMood('boss_warden');
         spawnEnemy('boss', 0, -5.8, 1);
         spawnEnemy('sentinel', -5.8, -1.8, 1);
         spawnEnemy('sentinel', 5.8, -1.8, 1);
         onFeedback('Wave 2 · Rose-Window Warden');
       } else {
+        setMood('boss_warden');
         var extra = Math.min(4, Math.floor((waveNum - 1) / 2));
         spawnEnemy('boss', 0, -6.0, scale);
         var pts = [[-6.0, -2.0], [6.0, -2.0], [-5.2, 2.2], [5.2, 2.2], [-2.8, -6.5], [2.8, -6.5]];
@@ -440,12 +881,18 @@
       player.swingTimer = 0;
       player.hurtFlash = 0;
       player.shake = 0;
+      weaponPivot.visible = true;
       applyCamera();
       spawnWave(1);
     }
 
     function start(endless) {
       audio.unlock();
+      audio.click();
+      if (state.sceneId !== 'crypt') {
+        loadScene('crypt');
+        return;
+      }
       resetRun(endless);
       state.mode = 'playing';
       emitState();
@@ -455,6 +902,7 @@
       if (state.mode !== 'playing' && state.mode !== 'paused') return;
       state.mode = paused ? 'paused' : 'playing';
       if (!paused) lastTs = performance.now();
+      audio.click();
       emitState();
     }
 
@@ -465,18 +913,17 @@
 
     function setEndless(v) {
       state.endless = Boolean(v);
+      audio.click();
       emitState();
     }
 
     function setAutoAim(v) {
       state.autoAim = Boolean(v);
+      audio.click();
       emitState();
     }
 
-    function setKey(code, down) {
-      input.keys[code] = down;
-    }
-
+    function setKey(code, down) { input.keys[code] = down; }
     function setTouchMove(x, y) {
       input.moveX = clamp(x, -1, 1);
       input.moveY = clamp(y, -1, 1);
@@ -519,6 +966,7 @@
       state.evadeCd = EVADE_COOLDOWN;
       state.evadeReady = false;
       audio.evade();
+      spawnBurst(player.x, 0.65, player.z, '#e6d8be', 4);
       emitState();
       return true;
     }
@@ -545,8 +993,7 @@
         if (ang > ATTACK_ARC && dist > 1.25) continue;
 
         hitCount++;
-        var dmg = 26;
-        e.hp -= dmg;
+        e.hp -= 26;
         e.flash = 0.14;
         var nx = dist > 0.001 ? ex / dist : fwdX;
         var nz = dist > 0.001 ? ez / dist : fwdZ;
@@ -616,19 +1063,17 @@
     }
 
     function step(dt) {
-      // Gentle living crypt motion even on title screen
-      if (altarRelic) {
-        altarRelic.rotation.y += dt * 0.55;
-        altarRelic.rotation.x += dt * 0.22;
-      }
-
+      var t = performance.now() * 0.00022;
       if (state.mode === 'title') {
-        var t = performance.now() * 0.00022;
         camera.position.set(Math.sin(t) * 3.8, 2.15, 6.4);
         camera.lookAt(0, 1.85, -3.6);
         return;
       }
-
+      if (state.mode === 'sanctum') {
+        camera.position.set(Math.sin(t * 0.85) * 1.9, 1.78, 4.4);
+        camera.lookAt(0, 1.75, -3.8);
+        return;
+      }
       if (state.mode !== 'playing') return;
 
       state.time += dt;
@@ -645,7 +1090,6 @@
         if (state.comboTimer <= 0) state.multiplier = 1;
       }
 
-      // Player movement
       var dx = 0;
       var dz = 0;
       if (player.evadeTimer > 0) {
@@ -668,7 +1112,6 @@
 
       updateAutoAim(dt);
 
-      // Weapon swing animation
       if (player.swingTimer > 0) {
         player.swingTimer = Math.max(0, player.swingTimer - dt);
         var p = 1 - player.swingTimer / 0.24;
@@ -680,19 +1123,29 @@
         weaponPivot.rotation.set(-0.62, 0.35, 0.28);
       }
 
-      // Enemies update
       var now = performance.now() * 0.001;
       for (var i = 0; i < enemies.length; i++) {
         var e = enemies[i];
         var toPx = player.x - e.x;
         var toPz = player.z - e.z;
         var dist = Math.hypot(toPx, toPz);
-        var nx = dist > 0.001 ? toPx / dist : 0;
-        var nz = dist > 0.001 ? toPz / dist : 1;
+
+        // Refresh navmesh waypoint around pillars and altar
+        e.navTimer -= dt;
+        if (e.navTimer <= 0) {
+          e.navTimer = 0.22;
+          var wp = nav.nextWaypoint(e.x, e.z, player.x, player.z);
+          e.navX = wp[0];
+          e.navZ = wp[1];
+        }
+        var wx = dist < 3.0 ? toPx : (e.navX - e.x);
+        var wz = dist < 3.0 ? toPz : (e.navZ - e.z);
+        var wlen = Math.hypot(wx, wz);
+        var nx = wlen > 0.001 ? wx / wlen : 0;
+        var nz = wlen > 0.001 ? wz / wlen : 1;
 
         if (e.attackCd > 0) e.attackCd -= dt;
 
-        // Soft separation from other enemies
         var sepX = 0;
         var sepZ = 0;
         for (var j = 0; j < enemies.length; j++) {
@@ -709,7 +1162,6 @@
           }
         }
 
-        // Approach or wind up strike
         if (e.windup > 0) {
           e.windup -= dt;
           e.bodyMat.emissive.setHex(0xb84c20);
@@ -755,7 +1207,6 @@
         if (e.ring) e.ring.material.opacity = e.windup > 0 ? 0.85 : (e.isBoss ? 0.42 : 0.28);
       }
 
-      // FX particles
       for (var k = fxList.length - 1; k >= 0; k--) {
         var f = fxList[k];
         f.life -= dt;
@@ -779,9 +1230,13 @@
 
     function emitState() {
       state.pleriaFilter = pleriaFilterOn;
+      state.loreOpen = loreState.open;
+      state.qualityLevel = enginePlayer?.quality || state.qualityLevel;
       syncBossAndCount();
       onState({
         mode: state.mode,
+        sceneId: state.sceneId,
+        mood: state.mood,
         endless: state.endless,
         autoAim: state.autoAim,
         hp: Math.ceil(state.hp),
@@ -799,14 +1254,33 @@
         evadeReady: state.evadeReady,
         hurtFlash: player.hurtFlash,
         pleriaFilter: pleriaFilterOn,
+        retroLook: state.retroLook,
+        qualityMode: state.qualityMode,
+        qualityLevel: state.qualityLevel,
+        audioRays: state.audioRays,
+        muted: state.muted,
+        loreOpen: loreState.open,
+        fps: state.fps,
+        frameMs: state.frameMs,
       });
     }
 
     function loop(ts) {
       rafId = requestAnimationFrame(loop);
       if (!lastTs) lastTs = ts;
-      var dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      var rawDt = Math.max(0.001, (ts - lastTs) / 1000);
+      var dt = Math.min(0.05, rawDt);
       lastTs = ts;
+
+      fpsAccumTime += rawDt;
+      fpsAccumFrames += 1;
+      if (fpsAccumTime >= 0.4) {
+        state.fps = Math.round(fpsAccumFrames / fpsAccumTime);
+        state.frameMs = Number(((fpsAccumTime / fpsAccumFrames) * 1000).toFixed(1));
+        fpsAccumTime = 0;
+        fpsAccumFrames = 0;
+      }
+
       step(dt);
       viewport.requestRender?.();
       emitAccum += dt;
@@ -817,6 +1291,9 @@
     }
 
     applyCamera();
+    if (enginePlayer?.setRetroLook && enginePlayer.retroLook !== false) {
+      try { enginePlayer.setRetroLook(false); } catch (err) {}
+    }
     emitState();
     rafId = requestAnimationFrame(loop);
 
@@ -829,6 +1306,17 @@
       setEndless: setEndless,
       setAutoAim: setAutoAim,
       setPleriaFilter: setPleriaFilter,
+      setRetroLook: setRetroLook,
+      setQuality: setQuality,
+      setAudioRays: setAudioRays,
+      setMuted: setMuted,
+      setMood: setMood,
+      loadScene: loadScene,
+      openLore: openLore,
+      chooseLore: chooseLore,
+      closeLore: closeLore,
+      getSystemStatus: getSystemStatus,
+      getPerfStats: getPerfStats,
       setKey: setKey,
       setTouchMove: setTouchMove,
       lookBy: lookBy,

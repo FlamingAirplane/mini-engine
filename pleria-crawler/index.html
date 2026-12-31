@@ -76,12 +76,23 @@
       </div>
     </div>
 
+    <!-- Peaceful Sanctum bar -->
+    <div id="sanctum-bar" class="hidden">
+      <div class="tablet sanctum-card">
+        <div class="sanctum-title">Rose Sanctum</div>
+        <div class="sanctum-actions">
+          <button type="button" class="secondary-btn sanctum-btn" id="sanctum-lore-btn">Crypt Lore</button>
+          <button type="button" class="primary-btn sanctum-btn" id="return-crypt-btn">Return to Crypt</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Title overlay -->
     <div class="overlay" id="title-overlay">
       <div class="tablet overlay-card">
         <img class="emblem" src="assets/rose-window.png" alt="Pleria stained-glass rose emblem">
         <h1 class="title-heading">Pleria Crawler</h1>
-        <p class="title-sub">A compact dark-crypt mosaic test demo</p>
+        <p class="title-sub">Dark-crypt mosaic demo · Full Mini Engine suite</p>
 
         <button type="button" class="switch-row" id="endless-switch" role="switch" aria-checked="false">
           <span>Endless waves</span>
@@ -95,20 +106,60 @@
 
     <!-- Pause tablet -->
     <div class="overlay hidden" id="pause-overlay">
-      <div class="tablet overlay-card">
+      <div class="tablet overlay-card pause-card">
         <h2 class="title-heading">Paused</h2>
         <p class="title-sub">Rest beside the rose window</p>
 
-        <button type="button" class="switch-row" id="pleria-switch" role="switch" aria-checked="false">
+        <div class="perf-strip" id="perf-readout">60 FPS · 16.7 ms · Quality: auto</div>
+
+        <div class="quality-row" role="group" aria-label="Quality tier">
+          <button type="button" class="quality-btn active" data-quality="auto">Auto</button>
+          <button type="button" class="quality-btn" data-quality="low">Low</button>
+          <button type="button" class="quality-btn" data-quality="medium">Med</button>
+          <button type="button" class="quality-btn" data-quality="high">High</button>
+        </div>
+
+        <button type="button" class="switch-row compact" id="pleria-switch" role="switch" aria-checked="false">
           <span>Pleria screen filter</span>
           <span class="switch-pill"></span>
         </button>
 
+        <button type="button" class="switch-row compact" id="retro-switch" role="switch" aria-checked="false">
+          <span>Retro look</span>
+          <span class="switch-pill"></span>
+        </button>
+
+        <button type="button" class="switch-row compact" id="rays-switch" role="switch" aria-checked="true">
+          <span>Ray sound (stone)</span>
+          <span class="switch-pill"></span>
+        </button>
+
+        <button type="button" class="switch-row compact" id="mute-switch" role="switch" aria-checked="false">
+          <span>Mute audio</span>
+          <span class="switch-pill"></span>
+        </button>
+
         <div class="btn-stack">
+          <div class="btn-pair">
+            <button type="button" class="secondary-btn" id="lore-btn">Crypt Lore</button>
+            <button type="button" class="secondary-btn" id="visit-sanctum-btn">Visit Sanctum</button>
+          </div>
           <button type="button" class="primary-btn" id="resume-btn">Resume</button>
           <button type="button" class="secondary-btn" id="restart-btn">Restart</button>
         </div>
         <p class="tiny-note">Keep Pleria screen filter off on phones for fastest play.</p>
+      </div>
+    </div>
+
+    <!-- Crypt Lore / Ink Story tablet -->
+    <div class="overlay hidden" id="lore-overlay">
+      <div class="tablet overlay-card lore-card">
+        <div class="lore-speaker" id="lore-speaker">Crypt Inscription</div>
+        <p class="lore-text" id="lore-text">Loading inscription…</p>
+        <div class="btn-stack" id="lore-choices"></div>
+        <div class="btn-stack">
+          <button type="button" class="secondary-btn" id="lore-close-btn">Close</button>
+        </div>
       </div>
     </div>
 
@@ -127,14 +178,15 @@
         </div>
 
         <div class="btn-stack">
-          <button type="button" class="primary-btn" id="play-again-btn">Play again</button>
+          <button type="button" class="primary-btn" id="enter-sanctum-btn">Enter Sanctum</button>
+          <button type="button" class="secondary-btn" id="play-again-btn">Play again</button>
           <button type="button" class="secondary-btn" id="endless-again-btn">Endless</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Local scene definition (Mini Engine reads #mini-engine-scene on boot) -->
+  <!-- Local multi-scene definitions (#mini-engine-scene + #mini-engine-scenes) -->
   <script src="js/scene-data.js"></script>
   <script>
     (function () {
@@ -143,6 +195,12 @@
       el.id = 'mini-engine-scene';
       el.textContent = JSON.stringify(window.CRYPT_SCENE);
       document.body.appendChild(el);
+
+      var setEl = document.createElement('script');
+      setEl.type = 'application/json';
+      setEl.id = 'mini-engine-scenes';
+      setEl.textContent = JSON.stringify(window.CRAWLER_SCENES);
+      document.body.appendChild(setEl);
     })();
   </script>
 
@@ -150,8 +208,45 @@
   <script src="lib/pleria.js"></script>
   <script src="lib/pleria-filter.js"></script>
 
-  <!-- Local Mini Engine Pleria WebGL look part + standalone runtime -->
+  <!-- Vendored Mini Engine subsystems (all local, offline-first) -->
+  <script src="lib/mini-engine.walk.js"></script>
+  <script src="lib/mini-engine.physics.js"></script>
+  <script src="lib/mini-engine.particles.js"></script>
+  <script src="lib/mini-engine.occlusion.js"></script>
+  <script src="lib/mini-engine.audio-effects.js"></script>
+  <script src="lib/mini-engine.audio-rays.js"></script>
+  <script src="lib/mini-engine.look-light.js"></script>
+  <script src="lib/mini-engine.look-picture.js"></script>
+  <script src="lib/mini-engine.look-screens.js"></script>
   <script src="lib/mini-engine.look-pleria.js"></script>
+  <script src="lib/mini-engine.ui.js"></script>
+  <script src="lib/mini-engine.models-gltf.js"></script>
+  <script src="lib/mini-engine.story.js"></script>
+
+  <!-- Profiler: loaded cleanly with auto-appended floating buttons hidden off-HUD -->
+  <script>
+    (function () {
+      var root = document.getElementById('mini-engine-root');
+      if (!root) return;
+      var origAppend = root.append;
+      root.append = function () {
+        for (var i = 0; i < arguments.length; i++) {
+          var node = arguments[i];
+          if (node && node.tagName === 'DIV' && node.textContent && node.textContent.indexOf('Save timings') !== -1) {
+            node.className = 'me-profiler-hidden';
+            node.style.display = 'none';
+            node.setAttribute('aria-hidden', 'true');
+          }
+        }
+        return origAppend.apply(root, arguments);
+      };
+      window.__restoreRootAppend = function () { root.append = origAppend; };
+    })();
+  </script>
+  <script src="lib/mini-engine.profile.js"></script>
+  <script>if (window.__restoreRootAppend) { window.__restoreRootAppend(); delete window.__restoreRootAppend; }</script>
+
+  <!-- Standalone Mini Engine runtime -->
   <script src="lib/mini-engine.runtime.js"></script>
 
   <!-- Game logic + UI presentation -->
@@ -165,9 +260,11 @@
         var ui = null;
         var game = window.PleriaCrawlerGame.createGame({
           viewport: window.miniEngine.viewport,
+          player: window.miniEngine.player,
           defaultAutoAim: isTouch,
           onState: function (s) { if (ui) ui.render(s); },
           onFeedback: function (msg) { if (ui) ui.showBanner(msg); },
+          onLore: function (lore) { if (ui) ui.renderLore(lore); },
         });
         ui = window.PleriaCrawlerUI.mountUI(game);
         ui.render(game.getState());

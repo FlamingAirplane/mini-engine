@@ -14,8 +14,10 @@
 
   function mountUI(game) {
     var hud = $('hud');
+    var sanctumBar = $('sanctum-bar');
     var titleOverlay = $('title-overlay');
     var pauseOverlay = $('pause-overlay');
+    var loreOverlay = $('lore-overlay');
     var endOverlay = $('end-overlay');
     var hurtFlash = $('hurt-flash');
     var banner = $('wave-banner');
@@ -34,6 +36,14 @@
     var autoAimBtn = $('auto-aim-btn');
     var endlessSwitch = $('endless-switch');
     var pleriaSwitch = $('pleria-switch');
+    var retroSwitch = $('retro-switch');
+    var raysSwitch = $('rays-switch');
+    var muteSwitch = $('mute-switch');
+    var perfReadout = $('perf-readout');
+    var qualityBtns = Array.prototype.slice.call(document.querySelectorAll('.quality-btn'));
+    var loreSpeaker = $('lore-speaker');
+    var loreText = $('lore-text');
+    var loreChoices = $('lore-choices');
 
     function showBanner(text) {
       if (!banner) return;
@@ -43,11 +53,30 @@
       bannerTimer = setTimeout(function () { banner.classList.remove('show'); }, 2100);
     }
 
+    function renderLore(lore) {
+      if (!loreOverlay) return;
+      loreOverlay.classList.toggle('hidden', !lore.open);
+      if (!lore.open) return;
+      loreSpeaker.textContent = lore.speaker || 'Crypt Inscription';
+      loreText.textContent = lore.text || '';
+      loreChoices.replaceChildren();
+      (lore.choices || []).forEach(function (c) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'primary-btn lore-choice-btn';
+        btn.textContent = c.text;
+        btn.addEventListener('click', function () { game.chooseLore(c.index); });
+        loreChoices.appendChild(btn);
+      });
+    }
+
     function render(s) {
       var playing = s.mode === 'playing';
-      hud.classList.toggle('hidden', s.mode === 'title');
+      var inSanctum = s.mode === 'sanctum';
+      hud.classList.toggle('hidden', s.mode === 'title' || inSanctum);
+      sanctumBar.classList.toggle('hidden', !inSanctum);
       titleOverlay.classList.toggle('hidden', s.mode !== 'title');
-      pauseOverlay.classList.toggle('hidden', s.mode !== 'paused');
+      pauseOverlay.classList.toggle('hidden', s.mode !== 'paused' || s.loreOpen);
       endOverlay.classList.toggle('hidden', s.mode !== 'win' && s.mode !== 'gameover');
 
       hpFill.style.width = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100)) + '%';
@@ -72,8 +101,23 @@
 
       endlessSwitch.setAttribute('aria-checked', String(s.endless));
       pleriaSwitch.setAttribute('aria-checked', String(s.pleriaFilter));
+      retroSwitch.setAttribute('aria-checked', String(s.retroLook));
+      raysSwitch.setAttribute('aria-checked', String(s.audioRays));
+      muteSwitch.setAttribute('aria-checked', String(s.muted));
       autoAimBtn.classList.toggle('active', s.autoAim);
       autoAimBtn.textContent = s.autoAim ? 'Aim: On' : 'Aim: Off';
+
+      qualityBtns.forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-quality') === s.qualityMode);
+      });
+
+      if (perfReadout && s.mode === 'paused') {
+        var perf = game.getPerfStats ? game.getPerfStats() : null;
+        if (perf) {
+          var drawPart = perf.draws !== null ? ' · ' + perf.draws + ' draws' : '';
+          perfReadout.textContent = perf.fps + ' FPS · ' + perf.frameMs + ' ms · ' + perf.qualityLevel + drawPart;
+        }
+      }
 
       if (s.mode === 'win' || s.mode === 'gameover') {
         $('end-title').textContent = s.mode === 'win' ? 'Crypt Cleared' : 'Fallen in the Crypt';
@@ -115,9 +159,7 @@
       try {
         var res = fn.call(rootEl);
         if (res && typeof res.catch === 'function') res.catch(function () {});
-      } catch (err) {
-        // Pointer lock unavailable or blocked; fallback mouse-move look remains active.
-      }
+      } catch (err) {}
     }
 
     function releasePointerLock() {
@@ -135,12 +177,29 @@
       game.start(game.getState().endless);
       requestMouseLock();
     });
-    endlessSwitch.addEventListener('click', function () {
-      game.setEndless(!game.getState().endless);
+    endlessSwitch.addEventListener('click', function () { game.setEndless(!game.getState().endless); });
+    pleriaSwitch.addEventListener('click', function () { game.setPleriaFilter(!game.getState().pleriaFilter); });
+    retroSwitch.addEventListener('click', function () { game.setRetroLook(!game.getState().retroLook); });
+    raysSwitch.addEventListener('click', function () { game.setAudioRays(!game.getState().audioRays); });
+    muteSwitch.addEventListener('click', function () { game.setMuted(!game.getState().muted); });
+
+    qualityBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        game.setQuality(btn.getAttribute('data-quality'));
+      });
     });
-    pleriaSwitch.addEventListener('click', function () {
-      game.setPleriaFilter(!game.getState().pleriaFilter);
+
+    $('lore-btn').addEventListener('click', function () { game.openLore(); });
+    $('sanctum-lore-btn').addEventListener('click', function () { game.openLore(); });
+    $('lore-close-btn').addEventListener('click', function () { game.closeLore(); });
+
+    $('visit-sanctum-btn').addEventListener('click', function () { game.loadScene('sanctum'); });
+    $('enter-sanctum-btn').addEventListener('click', function () { game.loadScene('sanctum'); });
+    $('return-crypt-btn').addEventListener('click', function () {
+      game.loadScene('crypt');
+      requestMouseLock();
     });
+
     $('pause-btn').addEventListener('click', function () { game.togglePause(); });
     $('resume-btn').addEventListener('click', function () {
       game.setPaused(false);
@@ -158,9 +217,7 @@
       game.startEndless();
       requestMouseLock();
     });
-    autoAimBtn.addEventListener('click', function () {
-      game.setAutoAim(!game.getState().autoAim);
-    });
+    autoAimBtn.addEventListener('click', function () { game.setAutoAim(!game.getState().autoAim); });
 
     // Touch action buttons
     var attackBtn = $('attack-btn');
@@ -276,7 +333,6 @@
     function releaseLook(e) {
       if (e.pointerId !== lookPointerId) return;
       lookPointerId = null;
-      // Quick tap on canvas attacks
       if (lookMoved < 10 && e.type === 'pointerup') {
         game.attack();
       }
@@ -290,6 +346,7 @@
         e.preventDefault();
       }
       if (e.code === 'Escape' || e.code === 'KeyP') {
+        if (game.getState().loreOpen) { game.closeLore(); return; }
         game.togglePause();
         return;
       }
@@ -312,7 +369,7 @@
       game.setKey(e.code, false);
     });
 
-    return { render: render, showBanner: showBanner };
+    return { render: render, showBanner: showBanner, renderLore: renderLore };
   }
 
   global.PleriaCrawlerUI = { mountUI: mountUI };

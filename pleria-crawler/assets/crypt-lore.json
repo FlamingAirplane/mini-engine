@@ -1,0 +1,46 @@
+{
+  "inkVersion": 21,
+  "root": [
+    [
+      "^A faint inscription glows beneath the stained-glass rose window: \"Four sentinels guard the seal; only a steady blade opens the Sanctum.\" ",
+      "#", "^speaker:Inscription ", "/#",
+      "#", "^mood:crypt_calm", "/#",
+      "\n",
+      "ev", "str", "^Read the Rose Window", "/str", "/ev",
+      { "*": "0.c-0", "flg": 20 },
+      "ev", "str", "^Leave", "/str", "/ev",
+      { "*": "0.c-1", "flg": 20 },
+      {
+        "c-0": [
+          "\n",
+          "^The glass remembers every warden who fell. \"When the bell tolls twice, meet the Rose-Window Warden beside the north arch. Strike true, and the gold Sanctum awaits.\"",
+          "\n",
+          { "->": "0.g-0" },
+          { "#f": 5 }
+        ],
+        "c-1": [
+          "\n",
+          "^You lower your blade and listen to the echoing stone.",
+          "\n",
+          "done",
+          { "->": "0.g-0" },
+          { "#f": 5 }
+        ],
+        "g-0": [
+          "done",
+          { "#f": 5 }
+        ]
+      }
+    ],
+    "done",
+    {
+      "global decl": [
+        "ev", 0, { "VAR=": "readSeal" }, "/ev",
+        "end",
+        null
+      ],
+      "#f": 1
+    }
+  ],
+  "listDefs": {}
+}
