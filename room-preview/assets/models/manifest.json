@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedAt": "2026-12-31",
-  "licenseSummary": "All vendored models are CC0 1.0 Universal (Public Domain) from Kenney (https://kenney.nl). Attribution is appreciated but not required.",
+  "licenseSummary": "All vendored models are CC0 1.0 Universal (Public Domain), from Kenney (https://kenney.nl) and from Poly Pizza creators (https://poly.pizza). Attribution is appreciated but not required.",
   "packs": {
     "furniture-kit": {
       "name": "Furniture Kit (2.0)",
@@ -37,6 +37,112 @@
       "sourceUrl": "https://kenney.nl/assets/nature-kit",
       "license": "CC0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sharedTextures": []
+    },
+    "premade": {
+      "name": "Premade pieces",
+      "author": "Kenney and Poly Pizza creators",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "kenneyKits": {
+        "furniture-kit": "https://kenney.nl/assets/furniture-kit",
+        "prototype-kit": "https://kenney.nl/assets/prototype-kit",
+        "building-kit": "https://kenney.nl/assets/building-kit",
+        "food-kit": "https://kenney.nl/assets/food-kit",
+        "nature-kit": "https://kenney.nl/assets/nature-kit"
+      },
+      "polyPizza": [
+        {
+          "name": "Computer",
+          "author": "CreativeTrio",
+          "sourceUrl": "https://poly.pizza/m/7KNoiQlSxi"
+        },
+        {
+          "name": "Mic",
+          "author": "iPoly3D",
+          "sourceUrl": "https://poly.pizza/m/yqbacXdPsg"
+        },
+        {
+          "name": "Headphones",
+          "author": "CreativeTrio",
+          "sourceUrl": "https://poly.pizza/m/PSsWSIAYIL"
+        },
+        {
+          "name": "Watering Can",
+          "author": "CreativeTrio",
+          "sourceUrl": "https://poly.pizza/m/b2R90QehIt"
+        },
+        {
+          "name": "Curtains",
+          "author": "Quaternius",
+          "sourceUrl": "https://poly.pizza/m/kkeII96j9N"
+        },
+        {
+          "name": "Cloud",
+          "author": "Quaternius",
+          "sourceUrl": "https://poly.pizza/m/KdFNOVn1Gf"
+        },
+        {
+          "name": "Bird",
+          "author": "Quaternius",
+          "sourceUrl": "https://poly.pizza/m/gYYC0gYMnw"
+        },
+        {
+          "name": "Crate",
+          "author": "Quaternius",
+          "sourceUrl": "https://poly.pizza/m/3VGWnZPXmG"
+        },
+        {
+          "name": "Toolbox",
+          "author": "CreativeTrio",
+          "sourceUrl": "https://poly.pizza/m/3ImQcIK0Gp"
+        },
+        {
+          "name": "Slippers",
+          "author": "Isa Lousberg",
+          "sourceUrl": "https://poly.pizza/m/XV1WqNYen3"
+        },
+        {
+          "name": "Pen Mug",
+          "author": "CreativeTrio",
+          "sourceUrl": "https://poly.pizza/m/4jSgnM5WWk"
+        },
+        {
+          "name": "Open Book",
+          "author": "Quaternius",
+          "sourceUrl": "https://poly.pizza/m/FsCIGEfTEs"
+        },
+        {
+          "name": "Book",
+          "author": "Quaternius",
+          "sourceUrl": "https://poly.pizza/m/LC0w7VI75u"
+        },
+        {
+          "name": "Towel Blue",
+          "author": "Isa Lousberg",
+          "sourceUrl": "https://poly.pizza/m/HE7whBjUwQ"
+        },
+        {
+          "name": "Ceiling Light",
+          "author": "Quaternius",
+          "sourceUrl": "https://poly.pizza/m/sRNcgQFbLB"
+        },
+        {
+          "name": "Ceiling Fan",
+          "author": "CreativeTrio",
+          "sourceUrl": "https://poly.pizza/m/pRMxaQQXha"
+        },
+        {
+          "name": "Painting",
+          "author": "CreativeTrio",
+          "sourceUrl": "https://poly.pizza/m/Pi6oReAizt"
+        },
+        {
+          "name": "Smartphone",
+          "author": "smallbigsquare",
+          "sourceUrl": "https://poly.pizza/m/4DRZmTs3jq"
+        }
+      ],
       "sharedTextures": []
     }
   },

@@ -28,3 +28,35 @@ Packs vendored:
    Source: https://kenney.nl/assets/food-kit
    Creation date: 26-06-2024
    License: CC0 1.0 Universal
+
+Premade pieces (premade/)
+-------------------------
+The .glb files in premade/ are these CC0 models, resized by tools/premade.mjs to fit each
+spot (parts split off or turned where needed). Walls and floors reuse the floor piece.
+
+Kenney (https://kenney.nl), CC0 1.0:
+- furniture-kit: floorFull, computerScreen, rugRectangle (https://kenney.nl/assets/furniture-kit)
+- prototype-kit: cube, cylinder, ring, switch plate, button, lever, coin, figurine (https://kenney.nl/assets/prototype-kit)
+- building-kit: thin column, square door (https://kenney.nl/assets/building-kit)
+- food-kit: chopstick, cutting board, plate, soda bottle, egg (https://kenney.nl/assets/food-kit)
+- nature-kit: small lily pad, simple fence, tall pine (https://kenney.nl/assets/nature-kit)
+
+Poly Pizza, each page marked Public Domain (CC0), checked 2027-01-01:
+- Computer by CreativeTrio: https://poly.pizza/m/7KNoiQlSxi
+- Mic by iPoly3D: https://poly.pizza/m/yqbacXdPsg
+- Headphones by CreativeTrio: https://poly.pizza/m/PSsWSIAYIL
+- Watering Can by CreativeTrio: https://poly.pizza/m/b2R90QehIt
+- Curtains by Quaternius: https://poly.pizza/m/kkeII96j9N
+- Cloud by Quaternius: https://poly.pizza/m/KdFNOVn1Gf
+- Bird by Quaternius: https://poly.pizza/m/gYYC0gYMnw
+- Crate by Quaternius: https://poly.pizza/m/3VGWnZPXmG
+- Toolbox by CreativeTrio: https://poly.pizza/m/3ImQcIK0Gp
+- Slippers by Isa Lousberg: https://poly.pizza/m/XV1WqNYen3
+- Pen Mug by CreativeTrio: https://poly.pizza/m/4jSgnM5WWk
+- Open Book by Quaternius: https://poly.pizza/m/FsCIGEfTEs
+- Book by Quaternius: https://poly.pizza/m/LC0w7VI75u
+- Towel Blue by Isa Lousberg: https://poly.pizza/m/HE7whBjUwQ
+- Ceiling Light by Quaternius: https://poly.pizza/m/sRNcgQFbLB
+- Ceiling Fan by CreativeTrio: https://poly.pizza/m/pRMxaQQXha
+- Painting by CreativeTrio: https://poly.pizza/m/Pi6oReAizt
+- Smartphone by smallbigsquare: https://poly.pizza/m/4DRZmTs3jq
