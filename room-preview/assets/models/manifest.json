@@ -564,6 +564,55 @@
       "pack": "Nature Kit",
       "license": "CC0-1.0",
       "bytes": 3044
+    },
+    "armchair": {
+      "file": "furniture-kit/loungeChair.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 9648
+    },
+    "nightstand": {
+      "file": "furniture-kit/cabinetBed.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 7496
+    },
+    "bedsideLamp": {
+      "file": "furniture-kit/lampSquareTable.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 5624
+    },
+    "console": {
+      "file": "furniture-kit/cabinetTelevision.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 10524
+    },
+    "diningChair": {
+      "file": "furniture-kit/chairCushion.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 12588
+    },
+    "bathCabinet": {
+      "file": "furniture-kit/bathroomCabinetDrawer.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 34744
+    },
+    "rugRound": {
+      "file": "furniture-kit/rugRound.glb",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "pack": "Furniture Kit 2.0",
+      "license": "CC0-1.0",
+      "bytes": 10164
     }
   },
   "missingSlotsFallback": [
