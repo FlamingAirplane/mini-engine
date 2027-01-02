@@ -110,17 +110,17 @@ export function buildLivePanels({ drawerBody, onSelectHotspot }) {
         : null,
     ]),
 
-    // Job Posters gallery card (configurable placeholders — zero invented history)
+    // Job Posters card: the work history from config.
     el('section', { className: 'info-card', 'aria-labelledby': 'card-posters-title' }, [
-      el('div', { className: 'card-eyebrow', textContent: 'Job Posters · North Wall Gallery' }),
-      el('h3', { id: 'card-posters-title', textContent: 'Configurable Career Slots' }),
+      el('div', { className: 'card-eyebrow', textContent: 'Job Posters · Foyer Wall' }),
+      el('h3', { id: 'card-posters-title', textContent: 'Work History' }),
       el('ul', { className: 'poster-slot-list', role: 'list' },
         PREVIEW_CONFIG.jobPosters.map((slot) =>
           el('li', { className: 'poster-slot-item', 'data-slot-id': slot.id }, [
             el('span', { className: 'poster-swatch', 'aria-hidden': 'true', style: { backgroundColor: slot.accent } }),
             el('div', { className: 'poster-slot-copy' }, [
-              el('strong', { textContent: `${slot.title} (${slot.year})` }),
-              el('div', { className: 'card-note', textContent: `${slot.organization} · ${slot.summary}` }),
+              el('strong', { textContent: slot.title }),
+              el('div', { className: 'card-note', textContent: `${slot.organization} · ${slot.dates}` }),
             ]),
           ]),
         ),

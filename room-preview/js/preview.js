@@ -9,8 +9,9 @@
 import { PREVIEW_CONFIG } from './config.js';
 import { buildLivePanels } from './live-panels.js';
 import { refreshBooksPanel } from './books-adapter.js';
-import { step, floorAt } from './walk.js';
+import { step, floorAt, setGate } from './walk.js';
 import { startAmbience } from './ambience.js';
+import { startGrass } from './grass.js';
 
 const LOOK_BUNDLES = [
   './lib/mini-engine.look-light.js',
@@ -115,6 +116,39 @@ function setupUI() {
     if (e.key === 'Escape' && panelOpen) setDrawerOpen(false);
   });
 
+  // The card for one job poster, built on first use.
+  let jobCard = null;
+  function closeJobCard() {
+    if (jobCard) jobCard.hidden = true;
+  }
+  function openJobCard(job) {
+    if (!jobCard) {
+      jobCard = document.createElement('div');
+      jobCard.className = 'job-card';
+      jobCard.setAttribute('role', 'dialog');
+      jobCard.setAttribute('aria-labelledby', 'job-card-title');
+      jobCard.innerHTML = '<div class="card-eyebrow">Work History</div><h3 id="job-card-title"></h3>'
+        + '<p class="job-card-org"></p><p class="job-card-dates"></p><button type="button" class="ctrl-btn card-action">Close</button>';
+      jobCard.querySelector('button').addEventListener('click', closeJobCard);
+      document.body.append(jobCard);
+    }
+    jobCard.querySelector('h3').textContent = job.title;
+    jobCard.querySelector('.job-card-org').textContent = job.organization;
+    jobCard.querySelector('.job-card-dates').textContent = job.dates;
+    jobCard.style.borderTopColor = job.accent;
+    jobCard.hidden = false;
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    jobCard.querySelector('button').focus();
+  }
+  const jobCardOpen = () => Boolean(jobCard && !jobCard.hidden);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeJobCard();
+  });
+  // The same click can still be asking for pointer lock when the card opens.
+  document.addEventListener('pointerlockchange', () => {
+    if (jobCardOpen() && document.pointerLockElement) document.exitPointerLock?.();
+  });
+
   function applyMute(nextMuted) {
     muted = Boolean(nextMuted);
     btnMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
@@ -151,7 +185,9 @@ function setupUI() {
     setMood,
     getActiveMood: () => activeMood,
     setDrawerOpen,
-    isPanelOpen: () => panelOpen,
+    // The job card stops looking and walking just like the drawer does.
+    isPanelOpen: () => panelOpen || jobCardOpen(),
+    openJobCard,
     isMuted: () => muted,
     applyMute,
   };
@@ -493,6 +529,15 @@ async function boot() {
   }
 
   applyGlitchPreset(activeGlitch);
+
+  // The garage door's script says when its doorway can be walked through.
+  window.addEventListener('room:gate', (event) => setGate(event.detail.id, event.detail.open));
+
+  // A click on a poster in the room (its script sends 'room:job') opens that job as a card.
+  window.addEventListener('room:job', (event) => {
+    const job = PREVIEW_CONFIG.jobPosters.find((j) => j.id === event.detail);
+    if (job && !ui.isPanelOpen()) ui.openJobCard(job);
+  });
   ui.btnGlitch?.addEventListener('click', () => {
     const nextIdx = (glitchOrder.indexOf(activeGlitch) + 1) % glitchOrder.length;
     applyGlitchPreset(glitchOrder[nextIdx]);
@@ -510,6 +555,9 @@ async function boot() {
   });
 
   startAmbience();
+
+  // The lawn needs the ground's textures, which may still be on the way.
+  setTimeout(() => startGrass({ viewport, sceneData: scene, getCamera: () => controller.getState() }), 600);
 
   // Clean public handle for inspection & automated smoke check.
   window.roomPreview = {

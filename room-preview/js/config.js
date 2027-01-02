@@ -41,40 +41,14 @@ export const PREVIEW_CONFIG = Object.freeze({
     shelfSummary: '3-tier oak & walnut shelf with 8 boxed games, dice tray, 2 dice, 3 meeples, and accent lamp.',
     sideTableSummary: 'Side-table nook by the couch with a small game box, ceramic mug, and open sketchbook.',
   }),
-  // Clean configurable placeholder slots — zero invented real jobs, employers, or dates.
+  // Work history as shown on adine.me, newest first. Title, organisation and dates only.
+  // After a change here, run: python3 tools/make-job-posters.py and then node tools/build-scene.mjs
   jobPosters: Object.freeze([
-    {
-      id: 'job-slot-1',
-      title: 'Role Slot 1',
-      organization: 'Organization placeholder',
-      year: 'Year',
-      summary: 'Details coming soon',
-      accent: '#8da393',
-    },
-    {
-      id: 'job-slot-2',
-      title: 'Role Slot 2',
-      organization: 'Organization placeholder',
-      year: 'Year',
-      summary: 'Details coming soon',
-      accent: '#cf7d5c',
-    },
-    {
-      id: 'job-slot-3',
-      title: 'Role Slot 3',
-      organization: 'Organization placeholder',
-      year: 'Year',
-      summary: 'Details coming soon',
-      accent: '#7ea8c9',
-    },
-    {
-      id: 'job-slot-4',
-      title: 'Role Slot 4',
-      organization: 'Organization placeholder',
-      year: 'Year',
-      summary: 'Details coming soon',
-      accent: '#58638f',
-    },
+    { id: 'job-slot-1', title: 'UI & UX Consultant', organization: 'Easy Agent Pro', dates: 'December 2025 – Present', accent: '#8da393' },
+    { id: 'job-slot-2', title: 'Website Manager', organization: 'Womack Development', dates: 'June 2025 – August 2025', accent: '#cf7d5c' },
+    { id: 'job-slot-3', title: 'Bartender’s Assistant', organization: '3 Stories', dates: 'December 2024 – August 2025', accent: '#7ea8c9' },
+    { id: 'job-slot-4', title: 'Higher Pathways Scholar', organization: 'SJLI', dates: 'May 2023 – August 2023', accent: '#d6a84f' },
+    { id: 'job-slot-5', title: 'Math Tutor', organization: 'Freelance', dates: 'November 2022 – March 2023', accent: '#58638f' },
   ]),
   // Controlled outer WALL_SCREEN presets pairing Shelter calm with Ultrakill Limbo / E-1 fragility.
   // fade: true avoids harsh flashing or strobe effects.
@@ -169,7 +143,7 @@ export const PREVIEW_CONFIG = Object.freeze({
     {
       id: 'job-posters',
       label: 'Job Posters',
-      summary: 'Four framed gallery poster slots mounted on the north wall.',
+      summary: 'My work history in five framed posters on the foyer wall. Click one for a closer look.',
       view: { position: [-1.8, 1.55, 4.2], yaw: 0.0, pitch: -0.02 },
     },
     {

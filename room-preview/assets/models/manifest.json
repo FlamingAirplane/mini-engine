@@ -145,6 +145,26 @@
         }
       ],
       "sharedTextures": []
+    },
+    "car-kit": {
+      "name": "Car Kit",
+      "author": "Kenney",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sharedTextures": [
+        "car-kit/Textures/colormap.png"
+      ]
+    },
+    "survival-kit": {
+      "name": "Survival Kit",
+      "author": "Kenney",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sharedTextures": [
+        "survival-kit/Textures/colormap.png"
+      ]
     }
   },
   "models": {
@@ -613,6 +633,136 @@
       "pack": "Furniture Kit 2.0",
       "license": "CC0-1.0",
       "bytes": 10164
+    },
+    "cone": {
+      "file": "car-kit/cone.glb",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "pack": "Car Kit",
+      "license": "CC0-1.0",
+      "bytes": 16696,
+      "dependencies": [
+        "car-kit/Textures/colormap.png"
+      ]
+    },
+    "hatchback-sports": {
+      "file": "car-kit/hatchback-sports.glb",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "pack": "Car Kit",
+      "license": "CC0-1.0",
+      "bytes": 197804,
+      "dependencies": [
+        "car-kit/Textures/colormap.png"
+      ]
+    },
+    "tractor": {
+      "file": "car-kit/tractor.glb",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "pack": "Car Kit",
+      "license": "CC0-1.0",
+      "bytes": 175960,
+      "dependencies": [
+        "car-kit/Textures/colormap.png"
+      ]
+    },
+    "wheel-default": {
+      "file": "car-kit/wheel-default.glb",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "pack": "Car Kit",
+      "license": "CC0-1.0",
+      "bytes": 26820,
+      "dependencies": [
+        "car-kit/Textures/colormap.png"
+      ]
+    },
+    "barrel": {
+      "file": "survival-kit/barrel.glb",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "pack": "Survival Kit",
+      "license": "CC0-1.0",
+      "bytes": 34256,
+      "dependencies": [
+        "survival-kit/Textures/colormap.png"
+      ]
+    },
+    "box-large": {
+      "file": "survival-kit/box-large.glb",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "pack": "Survival Kit",
+      "license": "CC0-1.0",
+      "bytes": 14072,
+      "dependencies": [
+        "survival-kit/Textures/colormap.png"
+      ]
+    },
+    "box": {
+      "file": "survival-kit/box.glb",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "pack": "Survival Kit",
+      "license": "CC0-1.0",
+      "bytes": 14056,
+      "dependencies": [
+        "survival-kit/Textures/colormap.png"
+      ]
+    },
+    "bucket": {
+      "file": "survival-kit/bucket.glb",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "pack": "Survival Kit",
+      "license": "CC0-1.0",
+      "bytes": 7816,
+      "dependencies": [
+        "survival-kit/Textures/colormap.png"
+      ]
+    },
+    "tool-axe": {
+      "file": "survival-kit/tool-axe.glb",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "pack": "Survival Kit",
+      "license": "CC0-1.0",
+      "bytes": 8612,
+      "dependencies": [
+        "survival-kit/Textures/colormap.png"
+      ]
+    },
+    "tool-hammer": {
+      "file": "survival-kit/tool-hammer.glb",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "pack": "Survival Kit",
+      "license": "CC0-1.0",
+      "bytes": 6520,
+      "dependencies": [
+        "survival-kit/Textures/colormap.png"
+      ]
+    },
+    "tool-hoe": {
+      "file": "survival-kit/tool-hoe.glb",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "pack": "Survival Kit",
+      "license": "CC0-1.0",
+      "bytes": 6628,
+      "dependencies": [
+        "survival-kit/Textures/colormap.png"
+      ]
+    },
+    "tool-shovel": {
+      "file": "survival-kit/tool-shovel.glb",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "pack": "Survival Kit",
+      "license": "CC0-1.0",
+      "bytes": 11656,
+      "dependencies": [
+        "survival-kit/Textures/colormap.png"
+      ]
+    },
+    "workbench": {
+      "file": "survival-kit/workbench.glb",
+      "sourceUrl": "https://kenney.nl/assets/survival-kit",
+      "pack": "Survival Kit",
+      "license": "CC0-1.0",
+      "bytes": 26104,
+      "dependencies": [
+        "survival-kit/Textures/colormap.png"
+      ]
     }
   },
   "missingSlotsFallback": [

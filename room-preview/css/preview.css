@@ -432,3 +432,44 @@ html, body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Card for one job poster */
+.job-card {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 35;
+  width: min(340px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 18px 20px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--accent);
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+.job-card[hidden] {
+  display: none;
+}
+
+.job-card h3 {
+  margin: 6px 0 4px;
+  font-size: 22px;
+}
+
+.job-card-org {
+  margin: 0 0 2px;
+  font-size: 16px;
+}
+
+.job-card-dates {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.job-card .card-action {
+  margin-top: 16px;
+}
