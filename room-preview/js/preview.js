@@ -9,7 +9,7 @@
 import { PREVIEW_CONFIG } from './config.js';
 import { buildLivePanels } from './live-panels.js';
 import { refreshBooksPanel } from './books-adapter.js';
-import { WALL_BOXES } from './floor-plan-data.js';
+import { step, floorAt } from './walk.js';
 import { startAmbience } from './ambience.js';
 
 const LOOK_BUNDLES = [
@@ -34,13 +34,6 @@ function loadScript(src) {
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
-}
-
-const PLAYER_RADIUS = 0.22;
-
-function hitsWall(x, z) {
-  return WALL_BOXES.some(([x0, z0, x1, z1]) => x > x0 - PLAYER_RADIUS && x < x1 + PLAYER_RADIUS
-    && z > z0 - PLAYER_RADIUS && z < z1 + PLAYER_RADIUS);
 }
 
 function hasWebGL2() {
@@ -184,6 +177,10 @@ function attachCameraController(viewport, ui, bounds) {
   let posX = clamp(startPos.x, bounds.minX, bounds.maxX);
   let posY = clamp(startPos.y, 0.9, 2.55);
   let posZ = clamp(startPos.z, bounds.minZ, bounds.maxZ);
+
+  // Height above whatever floor is underfoot; `ground` follows the floor smoothly over steps.
+  let ground = floorAt(posX, posZ);
+  let eye = posY - ground;
 
   const keys = new Set();
   let lastMouseX = null;
@@ -370,13 +367,16 @@ function attachCameraController(viewport, ui, bounds) {
         const vx = (-sinY * forward + cosY * right) * bounds.moveSpeed;
         const vz = (-cosY * forward - sinY * right) * bounds.moveSpeed;
 
-        // One axis at a time, so walking into a wall at an angle slides along it.
-        const nextX = clamp(posX + vx * dt, bounds.minX, bounds.maxX);
-        if (!hitsWall(nextX, posZ)) posX = nextX;
-        const nextZ = clamp(posZ + vz * dt, bounds.minZ, bounds.maxZ);
-        if (!hitsWall(posX, nextZ)) posZ = nextZ;
+        [posX, posZ] = step(posX, posZ, vx * dt, vz * dt, bounds);
         applyCamera();
       }
+    }
+
+    const floor = floorAt(posX, posZ);
+    if (Math.abs(floor - ground) > 0.001) {
+      ground += (floor - ground) * Math.min(1, dt * 12);
+      posY = ground + eye;
+      applyCamera();
     }
 
     requestAnimationFrame(tick);
@@ -392,6 +392,8 @@ function attachCameraController(viewport, ui, bounds) {
       posZ = clamp(view.position[2], bounds.minZ, bounds.maxZ);
       yaw = view.yaw;
       pitch = clamp(view.pitch, bounds.minPitch, bounds.maxPitch);
+      ground = floorAt(posX, posZ);
+      eye = posY - ground;
       applyCamera();
     },
   };

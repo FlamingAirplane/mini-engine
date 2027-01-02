@@ -129,10 +129,11 @@ export const PREVIEW_CONFIG = Object.freeze({
     { id: 'default', label: 'Default', key: '6' },
   ]),
   cameraBounds: Object.freeze({
-    minX: -6.8,
-    maxX: 6.8,
-    minZ: -5.3,
-    maxZ: 6.3,
+    // Just inside the garden fence that rings the house.
+    minX: -8.7,
+    maxX: 8.7,
+    minZ: -7.1,
+    maxZ: 8.9,
     eyeY: 1.6,
     moveSpeed: 3.0,
     lookSensitivity: 0.0028,
@@ -198,7 +199,7 @@ export const PREVIEW_CONFIG = Object.freeze({
     {
       id: 'light-switch',
       label: 'Light Switch',
-      summary: 'Wall switch that toggles the ceiling lamp.',
+      summary: 'Wall switch for all the lights in the house.',
       view: { position: [1.3, 1.55, -1.0], yaw: 0.17, pitch: -0.12 },
     },
   ]),
